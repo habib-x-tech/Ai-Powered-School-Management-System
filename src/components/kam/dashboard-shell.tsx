@@ -1,0 +1,366 @@
+"use client";
+import { useState, type ReactNode } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, LogOut, Bell, ChevronRight } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useApi } from "@/hooks/use-api";
+import { KamLogo } from "@/components/kam/primitives";
+import { ThemeToggle } from "@/components/kam/theme-toggle";
+import { branding } from "@/lib/branding";
+import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
+
+export interface NavItem {
+  key: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
+}
+
+interface DashboardShellProps {
+  navItems: NavItem[];
+  activeKey: string;
+  onNavigate: (key: string) => void;
+  children: ReactNode;
+}
+
+export function DashboardShell({ navItems, activeKey, onNavigate, children }: DashboardShellProps) {
+  const { user, logout } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const { data: notifData } = useApi<{ unreadCount: number }>("/api/notifications");
+
+  const activeItem = navItems.find(n => n.key === activeKey);
+
+  const navigate = (key: string) => {
+    onNavigate(key);
+    setSidebarOpen(false);
+    setMobileNavOpen(false);
+  };
+
+  const initials = (user?.name || "?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+
+  return (
+    <div className="min-h-screen flex">
+      {/* Desktop Sidebar */}
+      <aside
+        className={cn(
+          "hidden lg:flex flex-col w-64 shrink-0 border-r border-border/40 bg-sidebar/60 backdrop-blur-xl"
+        )}
+      >
+        <div className="px-5 py-5 flex items-center gap-3">
+          <KamLogo size={36} />
+          <div className="leading-tight">
+            <p className="text-sm font-semibold">{branding.name}</p>
+            <p className="text-[10px] text-muted-foreground capitalize">{user?.role} portal</p>
+          </div>
+        </div>
+        <nav className="flex-1 px-3 py-3 overflow-y-auto">
+          {navItems.map(item => (
+            <button
+              key={item.key}
+              onClick={() => navigate(item.key)}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors mb-0.5",
+                activeKey === item.key
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+              )}
+            >
+              <item.icon className="h-4 w-4 shrink-0" />
+              <span className="flex-1 text-left truncate">{item.label}</span>
+              {item.badge ? (
+                <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{item.badge}</Badge>
+              ) : null}
+            </button>
+          ))}
+        </nav>
+        <div className="p-3 border-t border-border/40">
+          <div className="flex items-center gap-2 px-2 py-2 rounded-xl glass-soft">
+            <Avatar className="h-8 w-8">
+              <AvatarFallback className="text-xs bg-primary/15 text-primary">{initials}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium truncate">{user?.name}</p>
+              <p className="text-[10px] text-muted-foreground truncate">{user?.email}</p>
+            </div>
+            <button
+              onClick={() => logout()}
+              className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-rose-500"
+              title="Sign out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile sidebar overlay */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <motion.aside
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ type: "spring", damping: 30, stiffness: 280 }}
+              className="w-64 h-full bg-sidebar/95 backdrop-blur-xl border-r border-border/40 flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 py-5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <KamLogo size={32} />
+                  <p className="text-sm font-semibold">{branding.name}</p>
+                </div>
+                <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted/60">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <nav className="flex-1 px-3 py-3 overflow-y-auto">
+                {navItems.map(item => (
+                  <button
+                    key={item.key}
+                    onClick={() => navigate(item.key)}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors mb-0.5",
+                      activeKey === item.key
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                    )}
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    <span className="flex-1 text-left truncate">{item.label}</span>
+                    {item.badge ? <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{item.badge}</Badge> : null}
+                  </button>
+                ))}
+              </nav>
+              <div className="p-3 border-t border-border/40">
+                <button
+                  onClick={() => logout()}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-rose-500 hover:bg-rose-500/10"
+                >
+                  <LogOut className="h-4 w-4" /> Sign out
+                </button>
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 safe-top border-b border-border/40 bg-background/70 backdrop-blur-xl">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden rounded-lg p-2 hover:bg-muted/40"
+                aria-label="Open menu"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+              <div className="flex items-center gap-2 min-w-0">
+                {activeItem && <activeItem.icon className="h-4 w-4 text-primary shrink-0" />}
+                <h1 className="text-base sm:text-lg font-semibold truncate">{activeItem?.label}</h1>
+                <ChevronRight className="h-3 w-3 text-muted-foreground hidden sm:block shrink-0" />
+                <span className="text-xs text-muted-foreground hidden sm:block capitalize">{user?.role}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <ThemeToggle />
+              <NotificationsBell unread={notifData?.unreadCount ?? 0} onNavigate={navigate} />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="rounded-full hover:ring-2 ring-primary/30 transition">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="text-xs bg-primary/15 text-primary">{initials}</AvatarFallback>
+                    </Avatar>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 glass-strong">
+                  <DropdownMenuLabel>
+                    <p className="text-sm font-medium">{user?.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate("profile")}>
+                    <Bell className="h-4 w-4 mr-2" /> Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("settings")} className="lg:hidden">
+                    <Bell className="h-4 w-4 mr-2" /> Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => logout()} className="text-rose-500">
+                    <LogOut className="h-4 w-4 mr-2" /> Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 px-4 sm:px-6 py-6 pb-24 lg:pb-6 max-w-7xl w-full mx-auto">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeKey}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+
+      {/* Mobile bottom nav */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-strong border-t border-border/40 safe-bottom">
+        <div className="flex items-center justify-around px-2 py-1.5">
+          {navItems.slice(0, 5).map(item => (
+            <button
+              key={item.key}
+              onClick={() => navigate(item.key)}
+              className={cn(
+                "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-[10px] min-w-[3.5rem]",
+                activeKey === item.key ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              <item.icon className="h-4 w-4" />
+              <span className="truncate max-w-[3.5rem]">{item.label}</span>
+            </button>
+          ))}
+          <button
+            onClick={() => setMobileNavOpen(true)}
+            className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-[10px] text-muted-foreground"
+          >
+            <Menu className="h-4 w-4" /> More
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm lg:hidden"
+            onClick={() => setMobileNavOpen(false)}
+          >
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 280 }}
+              className="absolute bottom-0 inset-x-0 glass-strong rounded-t-3xl p-4 pb-8 max-h-[80vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto w-10 h-1 rounded-full bg-muted-foreground/30 mb-4" />
+              <div className="grid grid-cols-3 gap-2">
+                {navItems.map(item => (
+                  <button
+                    key={item.key}
+                    onClick={() => { navigate(item.key); setMobileNavOpen(false); }}
+                    className={cn(
+                      "flex flex-col items-center gap-1.5 p-3 rounded-xl text-[11px]",
+                      activeKey === item.key ? "bg-primary text-primary-foreground" : "glass-soft text-muted-foreground"
+                    )}
+                  >
+                    <item.icon className="h-5 w-5" />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function NotificationsBell({ unread, onNavigate }: { unread: number; onNavigate: (k: string) => void }) {
+  const { data, refetch } = useApi<{ items: { id: string; title: string; message: string; type: string; read: boolean; createdAt: string }[]; unreadCount: number }>("/api/notifications");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="relative rounded-lg p-2 hover:bg-muted/40" aria-label="Notifications">
+          <Bell className="h-4 w-4" />
+          {unread > 0 && (
+            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-rose-500" />
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-80 glass-strong">
+        <DropdownMenuLabel className="flex items-center justify-between">
+          <span>Notifications</span>
+          {unread > 0 && <Badge variant="secondary" className="text-[10px]">{unread} new</Badge>}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <div className="max-h-80 overflow-y-auto">
+          {data?.items?.length ? data.items.slice(0, 8).map(n => (
+            <DropdownMenuItem
+              key={n.id}
+              className="flex flex-col items-start py-2 px-3"
+              onClick={async () => {
+                await fetch("/api/notifications", {
+                  method: "PATCH",
+                  credentials: "include",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "mark-read", id: n.id }),
+                });
+                refetch();
+                if (n.type === "quiz") onNavigate("quizzes");
+                else if (n.type === "result") onNavigate("results");
+                else if (n.type === "notice") onNavigate("notices");
+              }}
+            >
+              <div className="flex items-start gap-2 w-full">
+                {!n.read && <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium truncate">{n.title}</p>
+                  <p className="text-[11px] text-muted-foreground line-clamp-2">{n.message}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{new Date(n.createdAt).toLocaleString()}</p>
+                </div>
+              </div>
+            </DropdownMenuItem>
+          )) : (
+            <div className="px-3 py-6 text-center text-xs text-muted-foreground">No notifications</div>
+          )}
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={async () => {
+            await fetch("/api/notifications", {
+              method: "PATCH",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "mark-all-read" }),
+            });
+            refetch();
+          }}
+        >
+          Mark all as read
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

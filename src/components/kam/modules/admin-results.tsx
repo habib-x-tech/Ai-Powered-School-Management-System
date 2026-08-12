@@ -1,0 +1,94 @@
+"use client";
+import { useState } from "react";
+import { useApi, apiPost } from "@/hooks/use-api";
+import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge, SectionTitle, StatCard } from "@/components/kam/primitives";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Send, Loader2, Award, Users, CheckCircle2, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import type { ExamView } from "@/types";
+
+export function AdminResults() {
+  const { data: examData, loading } = useApi<{ items: ExamView[] }>("/api/exams");
+  const [examId, setExamId] = useState("");
+  const { data: resultsData, refetch } = useApi<{ items: { id: string; studentName: string; rollNumber: string; totalMarks: number; maxMarks: number; percentage: number; grade: string; rank: number | null; status: string }[] }>(examId ? `/api/results?examId=${examId}` : null);
+
+  const [publishing, setPublishing] = useState(false);
+  const exam = examData?.items.find(e => e.id === examId);
+
+  const togglePublish = async (published: boolean) => {
+    if (!examId) return;
+    setPublishing(true);
+    try {
+      await apiPost("/api/results/publish", { examId, published });
+      toast.success(published ? "Results published — students notified." : "Results unpublished.");
+      refetch();
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setPublishing(false); }
+  };
+
+  if (loading) return <LoadingState label="Loading exams…" />;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Results" subtitle="Publish or unpublish exam results across the school." />
+
+      <GlassCard>
+        <div className="grid sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label className="text-xs text-muted-foreground">Exam</label>
+            <Select value={examId} onValueChange={setExamId}>
+              <SelectTrigger className="mt-1 glass-input"><SelectValue placeholder="Select exam" /></SelectTrigger>
+              <SelectContent>{examData?.items.map(e => <SelectItem key={e.id} value={e.id}>{e.name} (Class {e.className})</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          {exam && (
+            <Button onClick={() => togglePublish(!exam.published)} disabled={publishing} className={exam.published ? "bg-rose-600 hover:bg-rose-700" : ""}>
+              {publishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+              {exam.published ? "Unpublish Results" : "Publish Results"}
+            </Button>
+          )}
+        </div>
+      </GlassCard>
+
+      {examId && resultsData && (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <StatCard label="Total Students" value={resultsData.items.length} icon={<Users className="h-4 w-4" />} />
+            <StatCard label="Passed" value={resultsData.items.filter(r => r.status === "pass").length} icon={<CheckCircle2 className="h-4 w-4" />} accent="success" />
+            <StatCard label="Failed" value={resultsData.items.filter(r => r.status === "fail").length} icon={<XCircle className="h-4 w-4" />} accent="danger" />
+            <StatCard label="Avg Score" value={`${resultsData.items.length ? Math.round(resultsData.items.reduce((s, r) => s + r.percentage, 0) / resultsData.items.length) : 0}%`} icon={<Award className="h-4 w-4" />} />
+          </div>
+
+          <GlassCard>
+            <SectionTitle title="Student Results" action={<StatusBadge status={exam.published ? "published" : "draft"} />} />
+            {resultsData.items.length === 0 ? <EmptyState title="No results recorded" /> : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead><tr className="text-left text-xs text-muted-foreground border-b border-border/40">
+                    <th className="py-2">Rank</th><th>Roll</th><th>Name</th><th className="text-right">Marks</th><th className="text-right">%</th><th>Grade</th><th>Status</th>
+                  </tr></thead>
+                  <tbody>
+                    {resultsData.items.map(r => (
+                      <tr key={r.id} className="border-b border-border/20">
+                        <td className="py-2 font-mono">#{r.rank ?? "—"}</td>
+                        <td className="font-mono text-xs">{r.rollNumber}</td>
+                        <td className="font-medium">{r.studentName}</td>
+                        <td className="text-right">{r.totalMarks}/{r.maxMarks}</td>
+                        <td className="text-right font-bold">{r.percentage}%</td>
+                        <td>{r.grade}</td>
+                        <td><StatusBadge status={r.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </GlassCard>
+        </>
+      )}
+
+      {!examId && <GlassCard><EmptyState title="Select an exam to view results" /></GlassCard>}
+    </div>
+  );
+}

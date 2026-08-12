@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="kamGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7BA7FF"/>
+      <stop offset="100%" stop-color="#9B6DFF"/>
+    </linearGradient>
+    <linearGradient id="kamGradDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5C8DEF"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#kamGrad)"/>
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+  <text x="60" y="78" font-family="SF Pro Display, Inter, system-ui, sans-serif" font-size="46" font-weight="800" fill="white" text-anchor="middle" letter-spacing="-2">KAM</text>
+  <circle cx="60" cy="22" r="3" fill="white" opacity="0.9"/>
+  <circle cx="38" cy="30" r="2" fill="white" opacity="0.6"/>
+  <circle cx="82" cy="30" r="2" fill="white" opacity="0.6"/>
+</svg>
