@@ -23,28 +23,33 @@ interface StatCardProps {
 }
 
 export function StatCard({ label, value, icon, change, trend = "neutral", accent = "default" }: StatCardProps) {
+  // Refined accent palette — indigo as default, amber/teal/rose for variety
   const accentClasses = {
-    default: "from-primary/15 to-primary/5 text-primary",
-    success: "from-emerald-500/15 to-emerald-500/5 text-emerald-600 dark:text-emerald-400",
-    warning: "from-amber-500/15 to-amber-500/5 text-amber-600 dark:text-amber-400",
-    danger: "from-rose-500/15 to-rose-500/5 text-rose-600 dark:text-rose-400",
-    info: "from-sky-500/15 to-sky-500/5 text-sky-600 dark:text-sky-400",
+    default: { bg: "from-indigo-500/15 to-indigo-500/5", text: "text-indigo-600 dark:text-indigo-400", glow: "bg-indigo-500/20" },
+    success: { bg: "from-emerald-500/15 to-emerald-500/5", text: "text-emerald-600 dark:text-emerald-400", glow: "bg-emerald-500/20" },
+    warning: { bg: "from-amber-500/15 to-amber-500/5", text: "text-amber-600 dark:text-amber-400", glow: "bg-amber-500/20" },
+    danger: { bg: "from-rose-500/15 to-rose-500/5", text: "text-rose-600 dark:text-rose-400", glow: "bg-rose-500/20" },
+    info: { bg: "from-teal-500/15 to-teal-500/5", text: "text-teal-600 dark:text-teal-400", glow: "bg-teal-500/20" },
   }[accent];
 
   return (
     <GlassCard className="relative overflow-hidden hover-lift">
-      <div className={cn("absolute -top-12 -right-12 h-32 w-32 rounded-full bg-gradient-to-br blur-2xl", accentClasses)} />
+      <div className={cn("absolute -top-12 -right-12 h-32 w-32 rounded-full blur-2xl", accentClasses.glow)} />
       <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{label}</p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">{value}</p>
           {change && (
-            <p className={cn("mt-1 text-xs", trend === "up" ? "text-emerald-500" : trend === "down" ? "text-rose-500" : "text-muted-foreground")}>
+            <p className={cn("mt-1 text-xs font-medium", trend === "up" ? "text-emerald-500" : trend === "down" ? "text-rose-500" : "text-muted-foreground")}>
               {trend === "up" ? "▲" : trend === "down" ? "▼" : "•"} {change}
             </p>
           )}
         </div>
-        {icon && <div className={cn("rounded-xl bg-gradient-to-br p-3", accentClasses)}>{icon}</div>}
+        {icon && (
+          <div className={cn("rounded-xl bg-gradient-to-br p-3 shrink-0", accentClasses.bg, accentClasses.text)}>
+            {icon}
+          </div>
+        )}
       </div>
     </GlassCard>
   );
@@ -129,41 +134,42 @@ export function SectionTitle({ title, action }: { title: string; action?: ReactN
 
 // ---------- Badge helpers ----------
 export function StatusBadge({ status }: { status: string }) {
+  // Refined palette — strong contrast, semantic colors
   const map: Record<string, string> = {
-    present: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    absent: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20",
-    late: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
-    excused: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20",
-    "not-marked": "bg-muted/40 text-muted-foreground border-border/40",
-    published: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    draft: "bg-muted/40 text-muted-foreground border-border/40",
-    archived: "bg-zinc-500/15 text-zinc-600 dark:text-zinc-400 border-zinc-500/20",
-    pending: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
-    evaluated: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    "in-review": "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20",
-    pass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    fail: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20",
-    active: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    suspended: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    present: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+    absent: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+    late: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+    excused: "bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30",
+    "not-marked": "bg-muted/60 text-muted-foreground border-border/60",
+    published: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+    draft: "bg-muted/60 text-muted-foreground border-border/60",
+    archived: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 border-zinc-500/30",
+    pending: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+    evaluated: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+    "in-review": "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
+    pass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+    fail: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+    active: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+    suspended: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
   };
-  const cls = map[status] || "bg-muted/40 text-muted-foreground border-border/40";
-  return <span className={cn("inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-medium capitalize", cls)}>{status.replace("-", " ")}</span>;
+  const cls = map[status] || "bg-muted/60 text-muted-foreground border-border/60";
+  return <span className={cn("inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-semibold capitalize", cls)}>{status.replace("-", " ")}</span>;
 }
 
 // ---------- KAM logo mark ----------
 // Renders the official school emblem. The image is a circular seal; we wrap
-// it in a soft rounded container with a subtle glow for premium feel.
+// it in a soft rounded container with a subtle indigo-amber glow.
 export function KamLogo({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <div
       className={cn("relative inline-flex items-center justify-center shrink-0", className)}
       style={{ width: size, height: size }}
     >
-      {/* Soft ambient glow */}
+      {/* Subtle ambient glow — indigo + amber complementary */}
       <div
-        className="absolute inset-0 rounded-full blur-md opacity-50"
+        className="absolute inset-0 rounded-full blur-md opacity-40"
         style={{
-          background: "conic-gradient(from 0deg, oklch(0.59 0.22 256), oklch(0.62 0.24 310), oklch(0.66 0.24 350), oklch(0.65 0.22 160), oklch(0.59 0.22 256))",
+          background: "linear-gradient(135deg, oklch(0.52 0.21 270), oklch(0.78 0.16 75))",
         }}
       />
       {/* Logo image */}
@@ -171,7 +177,7 @@ export function KamLogo({ size = 40, className }: { size?: number; className?: s
         src="/kam-logo.png"
         alt="Kaliachak Abasik Mission logo"
         className="relative h-full w-full object-contain rounded-full"
-        style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.18))" }}
+        style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.2))" }}
       />
     </div>
   );

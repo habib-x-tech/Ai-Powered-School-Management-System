@@ -44,119 +44,121 @@
 }
 
 /* ===================================================================
-   LIGHT MODE — iOS-inspired "Cupertino Light"
-   Soft off-white background with subtle blue/silver tint
+   LIGHT MODE — Warm paper white with deep indigo accents
+   High-contrast text, clean cards, minimal background tint
    =================================================================== */
 :root {
   --radius: 1.125rem;
 
-  /* Background — soft off-white with subtle cool tint (like iOS Settings) */
-  --background: oklch(0.97 0.008 240);
-  --foreground: oklch(0.18 0.02 250);
+  /* Background — warm off-white (paper-like) */
+  --background: oklch(0.985 0.003 90);
+  /* Foreground — true near-black for maximum contrast */
+  --foreground: oklch(0.16 0.02 260);
 
-  /* Glass cards — translucent white with blur */
-  --card: oklch(1 0 0 / 60%);
-  --card-foreground: oklch(0.18 0.02 250);
-  --popover: oklch(1 0 0 / 85%);
-  --popover-foreground: oklch(0.18 0.02 250);
+  /* Cards — solid white with crisp definition */
+  --card: oklch(1 0 0 / 78%);
+  --card-foreground: oklch(0.16 0.02 260);
+  --popover: oklch(1 0 0 / 95%);
+  --popover-foreground: oklch(0.16 0.02 260);
 
-  /* Primary — iOS Blue (#007AFF) */
-  --primary: oklch(0.59 0.22 256);
+  /* Primary — Deep Indigo (#4F46E5) — sophisticated, premium */
+  --primary: oklch(0.52 0.21 270);
   --primary-foreground: oklch(0.99 0 0);
 
-  /* Secondary — system gray5 */
-  --secondary: oklch(0.95 0.005 240);
-  --secondary-foreground: oklch(0.2 0.02 250);
+  /* Secondary — soft indigo-tinted gray */
+  --secondary: oklch(0.95 0.008 270);
+  --secondary-foreground: oklch(0.25 0.03 270);
 
-  /* Muted — system gray6 */
-  --muted: oklch(0.93 0.005 240 / 80%);
-  --muted-foreground: oklch(0.5 0.015 250);
+  /* Muted — readable gray for secondary text */
+  --muted: oklch(0.94 0.006 270 / 80%);
+  --muted-foreground: oklch(0.42 0.015 270);
 
-  /* Accent — iOS purple (#AF52DE) */
-  --accent: oklch(0.65 0.22 310 / 60%);
-  --accent-foreground: oklch(0.99 0 0);
+  /* Accent — Warm Amber (#F59E0B) — complementary contrast to indigo */
+  --accent: oklch(0.78 0.16 75);
+  --accent-foreground: oklch(0.2 0.03 75);
 
-  /* Destructive — iOS red (#FF3B30) */
-  --destructive: oklch(0.64 0.24 25);
+  /* Destructive — deep red */
+  --destructive: oklch(0.58 0.24 25);
 
-  /* Borders & inputs — subtle hairline */
-  --border: oklch(0.85 0.005 240 / 60%);
-  --input: oklch(0.93 0.005 240 / 70%);
-  --ring: oklch(0.59 0.22 256);
+  /* Borders — visible hairline for definition */
+  --border: oklch(0.86 0.008 270 / 80%);
+  --input: oklch(0.94 0.006 270 / 80%);
+  --ring: oklch(0.52 0.21 270);
 
-  /* Chart palette — iOS system colors */
-  --chart-1: oklch(0.59 0.22 256);  /* iOS Blue */
-  --chart-2: oklch(0.65 0.22 160);  /* iOS Green */
-  --chart-3: oklch(0.72 0.19 65);   /* iOS Orange */
-  --chart-4: oklch(0.62 0.24 310);  /* iOS Purple */
-  --chart-5: oklch(0.66 0.24 350);  /* iOS Pink */
+  /* Chart palette — Indigo + Amber + supporting tones */
+  --chart-1: oklch(0.52 0.21 270);   /* Indigo (primary) */
+  --chart-2: oklch(0.78 0.16 75);    /* Amber (accent) */
+  --chart-3: oklch(0.62 0.2 165);    /* Teal */
+  --chart-4: oklch(0.58 0.22 350);   /* Rose */
+  --chart-5: oklch(0.65 0.18 145);   /* Forest green */
 
-  /* Sidebar — frosted */
-  --sidebar: oklch(0.96 0.005 240 / 70%);
-  --sidebar-foreground: oklch(0.18 0.02 250);
-  --sidebar-primary: oklch(0.59 0.22 256);
+  /* Sidebar — solid frosted with strong border */
+  --sidebar: oklch(0.99 0.002 270 / 88%);
+  --sidebar-foreground: oklch(0.16 0.02 260);
+  --sidebar-primary: oklch(0.52 0.21 270);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.93 0.015 240 / 60%);
-  --sidebar-accent-foreground: oklch(0.2 0.02 250);
-  --sidebar-border: oklch(0.85 0.005 240 / 50%);
-  --sidebar-ring: oklch(0.59 0.22 256);
+  --sidebar-accent: oklch(0.93 0.012 270);
+  --sidebar-accent-foreground: oklch(0.25 0.03 270);
+  --sidebar-border: oklch(0.86 0.008 270 / 80%);
+  --sidebar-ring: oklch(0.52 0.21 270);
 }
 
 /* ===================================================================
-   DARK MODE — iOS-inspired "Cupertino Dark"
-   True near-black background (like iOS dark mode)
+   DARK MODE — Deep navy-black with vibrant indigo + amber
+   True dark, high-contrast white text, jewel-tone accents
    =================================================================== */
 .dark {
-  /* Background — true near-black with subtle blue undertone (iOS dark) */
-  --background: oklch(0.13 0.015 260);
-  --foreground: oklch(0.97 0.005 240);
+  /* Background — true deep navy-black */
+  --background: oklch(0.14 0.015 270);
+  /* Foreground — pure white for maximum contrast */
+  --foreground: oklch(0.97 0.005 270);
 
-  /* Glass cards — translucent dark gray */
-  --card: oklch(0.18 0.02 260 / 65%);
-  --card-foreground: oklch(0.97 0.005 240);
-  --popover: oklch(0.2 0.025 260 / 92%);
-  --popover-foreground: oklch(0.97 0.005 240);
+  /* Cards — elevated dark with crisp border */
+  --card: oklch(0.19 0.02 270 / 75%);
+  --card-foreground: oklch(0.97 0.005 270);
+  --popover: oklch(0.2 0.025 270 / 95%);
+  --popover-foreground: oklch(0.97 0.005 270);
 
-  /* Primary — iOS Blue (slightly brighter in dark) */
-  --primary: oklch(0.7 0.19 256);
-  --primary-foreground: oklch(0.13 0.015 260);
+  /* Primary — Bright Indigo (pops on dark) */
+  --primary: oklch(0.68 0.2 270);
+  --primary-foreground: oklch(0.12 0.02 270);
 
   /* Secondary — elevated dark gray */
-  --secondary: oklch(0.24 0.02 260 / 60%);
-  --secondary-foreground: oklch(0.95 0.005 240);
+  --secondary: oklch(0.26 0.018 270 / 70%);
+  --secondary-foreground: oklch(0.95 0.005 270);
 
-  /* Muted — dark gray */
-  --muted: oklch(0.24 0.02 260 / 60%);
-  --muted-foreground: oklch(0.68 0.015 250);
+  /* Muted — readable light gray for secondary text */
+  --muted: oklch(0.24 0.015 270 / 70%);
+  --muted-foreground: oklch(0.72 0.012 270);
 
-  /* Accent — iOS purple */
-  --accent: oklch(0.35 0.1 310 / 50%);
-  --accent-foreground: oklch(0.97 0.005 240);
+  /* Accent — Bright Amber (complementary to indigo) */
+  --accent: oklch(0.82 0.15 75);
+  --accent-foreground: oklch(0.18 0.03 75);
 
-  /* Destructive — iOS red (brighter in dark) */
+  /* Destructive — bright red */
   --destructive: oklch(0.7 0.22 25);
 
-  /* Borders — subtle white hairlines */
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.7 0.19 256);
+  /* Borders — visible white hairline on dark */
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.68 0.2 270);
 
-  /* Chart palette — brighter iOS colors */
-  --chart-1: oklch(0.7 0.19 256);   /* iOS Blue */
-  --chart-2: oklch(0.75 0.2 160);   /* iOS Green */
-  --chart-3: oklch(0.78 0.18 65);   /* iOS Orange */
-  --chart-4: oklch(0.7 0.22 310);   /* iOS Purple */
-  --chart-5: oklch(0.72 0.22 350);  /* iOS Pink */
+  /* Chart palette — bright jewel tones */
+  --chart-1: oklch(0.68 0.2 270);    /* Indigo */
+  --chart-2: oklch(0.82 0.15 75);    /* Amber */
+  --chart-3: oklch(0.72 0.18 165);   /* Teal */
+  --chart-4: oklch(0.7 0.22 350);    /* Rose */
+  --chart-5: oklch(0.75 0.18 145);   /* Forest green */
 
-  /* Sidebar — frosted dark */
-  --sidebar: oklch(0.15 0.015 260 / 80%);
-  --sidebar-foreground: oklch(0.97 0.005 240);
-  --sidebar-primary: oklch(0.7 0.19 256);
-  --sidebar-primary-foreground: oklch(0.13 0.015 260);
-  --sidebar-accent: oklch(0.3 0.05 260 / 60%);
-  --sidebar-accent-foreground: oklch(0.97 0.005 240);
-  --sidebar-border: oklch(1 0 0 / 6%);
-  --sidebar-ring: oklch(0.7 0.19 256);
+  /* Sidebar — deep frosted dark */
+  --sidebar: oklch(0.16 0.015 270 / 90%);
+  --sidebar-foreground: oklch(0.97 0.005 270);
+  --sidebar-primary: oklch(0.68 0.2 270);
+  --sidebar-primary-foreground: oklch(0.12 0.02 270);
+  --sidebar-accent: oklch(0.28 0.03 270 / 70%);
+  --sidebar-accent-foreground: oklch(0.97 0.005 270);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.68 0.2 270);
 }
 
 @layer base {
@@ -172,163 +174,172 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01", "ss03";
-    /* Vibrant iOS-style mesh gradient — visible colorful blobs */
+    /* Subtle, refined gradient — two color anchors only (indigo + amber)
+       so content remains the focus */
     background-image:
-      radial-gradient(at 5% 0%, oklch(0.59 0.22 256 / 0.35) 0px, transparent 40%),
-      radial-gradient(at 95% 5%, oklch(0.62 0.24 310 / 0.28) 0px, transparent 40%),
-      radial-gradient(at 80% 60%, oklch(0.66 0.24 350 / 0.22) 0px, transparent 45%),
-      radial-gradient(at 10% 75%, oklch(0.65 0.22 160 / 0.25) 0px, transparent 45%),
-      radial-gradient(at 50% 100%, oklch(0.72 0.19 65 / 0.20) 0px, transparent 50%);
+      radial-gradient(at 0% 0%, oklch(0.52 0.21 270 / 0.12) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, oklch(0.78 0.16 75 / 0.10) 0px, transparent 50%);
     background-attachment: fixed;
   }
   .dark body {
-    /* Dark mode mesh — vibrant jewel tones on near-black */
+    /* Dark mode — same two anchors but brighter on near-black */
     background-image:
-      radial-gradient(at 5% 0%, oklch(0.55 0.18 256 / 0.45) 0px, transparent 40%),
-      radial-gradient(at 95% 5%, oklch(0.45 0.2 310 / 0.40) 0px, transparent 40%),
-      radial-gradient(at 80% 60%, oklch(0.5 0.2 350 / 0.30) 0px, transparent 45%),
-      radial-gradient(at 10% 75%, oklch(0.5 0.18 180 / 0.35) 0px, transparent 45%),
-      radial-gradient(at 50% 100%, oklch(0.5 0.18 65 / 0.25) 0px, transparent 50%);
+      radial-gradient(at 0% 0%, oklch(0.55 0.2 270 / 0.22) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, oklch(0.7 0.16 75 / 0.15) 0px, transparent 50%);
   }
 
-  /* Custom scrollbar — iOS-style thin overlay */
+  /* Custom scrollbar — slim, refined */
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.5 0.05 250 / 0.3);
+    background: oklch(0.5 0.04 270 / 0.35);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.5 0.05 250 / 0.5);
+    background: oklch(0.52 0.21 270 / 0.6);
     background-clip: padding-box;
+  }
+
+  /* Stronger focus rings for accessibility */
+  *:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 }
 
 /* ===================================================================
-   GLASS UTILITY CLASSES — Authentic iOS vibrancy
+   GLASS UTILITY CLASSES — Refined glassmorphism with strong definition
    =================================================================== */
 @layer components {
-  /* Standard glass card — translucent with blur and subtle inner highlight */
+  /* Standard glass card — translucent with blur and crisp border */
   .glass {
-    @apply backdrop-blur-xl bg-card border border-border/60 rounded-2xl;
+    @apply backdrop-blur-xl bg-card border border-border/70 rounded-2xl;
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.7) inset,            /* top inner highlight */
-      0 0 0 0.5px oklch(1 0 0 / 0.04) inset,           /* hairline inner */
-      0 8px 32px -8px oklch(0.2 0.02 250 / 0.18),      /* ambient drop shadow */
-      0 2px 8px -2px oklch(0.2 0.02 250 / 0.08);       /* tight shadow */
+      0 1px 0 0 oklch(1 0 0 / 0.6) inset,
+      0 0 0 0.5px oklch(1 0 0 / 0.05) inset,
+      0 8px 24px -6px oklch(0.16 0.02 270 / 0.12),
+      0 2px 6px -2px oklch(0.16 0.02 270 / 0.06);
   }
   .dark .glass {
     box-shadow:
       0 1px 0 0 oklch(1 0 0 / 0.06) inset,
-      0 0 0 0.5px oklch(1 0 0 / 0.02) inset,
-      0 8px 32px -8px oklch(0 0 0 / 0.5),
-      0 2px 8px -2px oklch(0 0 0 / 0.3);
+      0 0 0 0.5px oklch(1 0 0 / 0.03) inset,
+      0 8px 24px -6px oklch(0 0 0 / 0.5),
+      0 2px 6px -2px oklch(0 0 0 / 0.3);
   }
 
   /* Stronger glass — for modals, dropdowns */
   .glass-strong {
-    @apply backdrop-blur-2xl bg-card/95 border border-border/60 rounded-2xl;
+    @apply backdrop-blur-2xl bg-card/95 border border-border/70 rounded-2xl;
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.7) inset,
-      0 0 0 0.5px oklch(1 0 0 / 0.06) inset,
-      0 20px 60px -12px oklch(0.2 0.02 250 / 0.25),
-      0 4px 16px -4px oklch(0.2 0.02 250 / 0.1);
+      0 1px 0 0 oklch(1 0 0 / 0.6) inset,
+      0 0 0 0.5px oklch(1 0 0 / 0.08) inset,
+      0 20px 50px -12px oklch(0.16 0.02 270 / 0.18),
+      0 4px 12px -4px oklch(0.16 0.02 270 / 0.08);
   }
   .dark .glass-strong {
     box-shadow:
       0 1px 0 0 oklch(1 0 0 / 0.06) inset,
-      0 0 0 0.5px oklch(1 0 0 / 0.02) inset,
-      0 20px 60px -12px oklch(0 0 0 / 0.7),
-      0 4px 16px -4px oklch(0 0 0 / 0.4);
+      0 0 0 0.5px oklch(1 0 0 / 0.03) inset,
+      0 20px 50px -12px oklch(0 0 0 / 0.7),
+      0 4px 12px -4px oklch(0 0 0 / 0.4);
   }
 
   /* Soft glass — for nested elements */
   .glass-soft {
-    @apply backdrop-blur-md bg-card/40 border border-border/40 rounded-xl;
+    @apply backdrop-blur-md bg-card/50 border border-border/50 rounded-xl;
     box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.4) inset;
   }
   .dark .glass-soft {
-    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.03) inset;
+    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.04) inset;
   }
 
-  /* Input glass */
+  /* Input glass — with strong focus ring */
   .glass-input {
-    @apply backdrop-blur-md bg-input/70 border border-border/50 rounded-xl;
-    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.5) inset;
+    @apply backdrop-blur-md bg-input/70 border border-border/60 rounded-xl;
+    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.4) inset;
     transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .glass-input:focus {
     border-color: var(--primary);
+    background: oklch(1 0 0 / 90%);
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.5) inset,
-      0 0 0 4px oklch(0.59 0.22 256 / 0.12);
+      0 1px 0 0 oklch(1 0 0 / 0.4) inset,
+      0 0 0 4px oklch(0.52 0.21 270 / 0.15);
+  }
+  .dark .glass-input:focus {
+    background: oklch(1 0 0 / 8%);
+    box-shadow:
+      0 1px 0 0 oklch(1 0 0 / 0.04) inset,
+      0 0 0 4px oklch(0.68 0.2 270 / 0.2);
   }
   .dark .glass-input {
-    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.04) inset;
+    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.03) inset;
   }
 
-  /* Gradient text — iOS-style vibrant gradient */
+  /* Gradient text — Indigo to Amber complementary gradient */
   .gradient-text {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg,
-      oklch(0.59 0.22 256) 0%,
-      oklch(0.62 0.24 310) 50%,
-      oklch(0.66 0.24 350) 100%);
+      oklch(0.52 0.21 270) 0%,
+      oklch(0.6 0.2 290) 50%,
+      oklch(0.78 0.16 75) 100%);
   }
   .dark .gradient-text {
     background-image: linear-gradient(135deg,
-      oklch(0.7 0.19 256) 0%,
-      oklch(0.7 0.22 310) 50%,
-      oklch(0.72 0.22 350) 100%);
+      oklch(0.68 0.2 270) 0%,
+      oklch(0.72 0.2 290) 50%,
+      oklch(0.82 0.15 75) 100%);
   }
 
   /* Premium shadow — for floating elements */
   .premium-shadow {
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.7) inset,
-      0 0 0 0.5px oklch(1 0 0 / 0.06) inset,
-      0 16px 48px -8px oklch(0.2 0.02 250 / 0.18),
-      0 4px 16px -4px oklch(0.2 0.02 250 / 0.10);
+      0 1px 0 0 oklch(1 0 0 / 0.6) inset,
+      0 0 0 0.5px oklch(1 0 0 / 0.08) inset,
+      0 16px 40px -8px oklch(0.16 0.02 270 / 0.15),
+      0 4px 12px -4px oklch(0.16 0.02 270 / 0.08);
   }
   .dark .premium-shadow {
     box-shadow:
       0 1px 0 0 oklch(1 0 0 / 0.06) inset,
-      0 0 0 0.5px oklch(1 0 0 / 0.02) inset,
-      0 16px 48px -8px oklch(0 0 0 / 0.5),
-      0 4px 16px -4px oklch(0 0 0 / 0.3);
+      0 0 0 0.5px oklch(1 0 0 / 0.03) inset,
+      0 16px 40px -8px oklch(0 0 0 / 0.6),
+      0 4px 12px -4px oklch(0 0 0 / 0.35);
   }
 
-  /* Hover lift — iOS-style spring */
+  /* Hover lift — subtle spring */
   .hover-lift {
     @apply transition-all duration-300 ease-out;
   }
   .hover-lift:hover {
     transform: translateY(-2px);
+    border-color: var(--primary);
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.7) inset,
-      0 12px 36px -8px oklch(0.2 0.02 250 / 0.22),
-      0 4px 12px -2px oklch(0.2 0.02 250 / 0.12);
+      0 1px 0 0 oklch(1 0 0 / 0.6) inset,
+      0 12px 28px -6px oklch(0.52 0.21 270 / 0.18),
+      0 4px 10px -2px oklch(0.16 0.02 270 / 0.10);
   }
   .dark .hover-lift:hover {
     box-shadow:
       0 1px 0 0 oklch(1 0 0 / 0.06) inset,
-      0 12px 36px -8px oklch(0 0 0 / 0.6),
-      0 4px 12px -2px oklch(0 0 0 / 0.35);
+      0 12px 28px -6px oklch(0.68 0.2 270 / 0.25),
+      0 4px 10px -2px oklch(0 0 0 / 0.4);
   }
 
   /* Ring glow — for focused/active states */
   .ring-glow {
-    box-shadow: 0 0 0 4px oklch(0.59 0.22 256 / 0.15);
+    box-shadow: 0 0 0 4px oklch(0.52 0.21 270 / 0.18);
   }
   .dark .ring-glow {
-    box-shadow: 0 0 0 4px oklch(0.7 0.19 256 / 0.18);
+    box-shadow: 0 0 0 4px oklch(0.68 0.2 270 / 0.22);
   }
 
   /* iOS-style segmented control background */
   .segmented {
-    @apply backdrop-blur-md bg-muted/60 border border-border/40 rounded-xl p-1;
+    @apply backdrop-blur-md bg-muted/70 border border-border/50 rounded-xl p-1;
     box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.4) inset;
   }
 }
@@ -365,7 +376,6 @@
   animation: pulse-soft 2s ease-in-out infinite;
 }
 
-/* iOS-style spring animation */
 @keyframes spring-in {
   0% { opacity: 0; transform: scale(0.96) translateY(8px); }
   60% { opacity: 1; transform: scale(1.01) translateY(0); }
