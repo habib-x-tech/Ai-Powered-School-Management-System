@@ -169,7 +169,7 @@ export function LoginDialog({ open, onClose, defaultRole }: LoginDialogProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-primary text-primary-foreground py-2.5 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center justify-center gap-2"
+              className="liquid-button w-full rounded-xl text-primary-foreground py-2.5 text-sm font-medium disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "login" ? "Sign In" : "Send Reset Link"}

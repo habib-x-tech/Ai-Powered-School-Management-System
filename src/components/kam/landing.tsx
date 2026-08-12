@@ -38,7 +38,7 @@ export function Landing({ onLogin }: LandingProps) {
               <ThemeToggle />
               <button
                 onClick={() => onLogin()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity"
+                className="liquid-button inline-flex items-center gap-1.5 rounded-xl text-primary-foreground px-4 py-2 text-sm font-medium"
               >
                 Sign In <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -71,7 +71,7 @@ export function Landing({ onLogin }: LandingProps) {
               <div className="mt-7 flex flex-wrap gap-3">
                 <button
                   onClick={() => onLogin()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-5 py-3 text-sm font-medium hover:opacity-90 transition-opacity"
+                  className="liquid-button inline-flex items-center gap-2 rounded-xl text-primary-foreground px-5 py-3 text-sm font-medium"
                 >
                   Access Portal <ArrowRight className="h-4 w-4" />
                 </button>
@@ -332,7 +332,7 @@ export function Landing({ onLogin }: LandingProps) {
               <div className="mt-6 flex flex-wrap gap-3 justify-center">
                 <button onClick={() => onLogin("student")} className="rounded-xl glass px-4 py-2 text-sm font-medium hover:bg-card/80 transition-colors">Sign in as Student</button>
                 <button onClick={() => onLogin("teacher")} className="rounded-xl glass px-4 py-2 text-sm font-medium hover:bg-card/80 transition-colors">Sign in as Teacher</button>
-                <button onClick={() => onLogin("admin")} className="rounded-xl bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity">Sign in as Admin</button>
+                <button onClick={() => onLogin("admin")} className="liquid-button rounded-xl text-primary-foreground px-4 py-2 text-sm font-medium">Sign in as Admin</button>
               </div>
             </div>
           </div>
@@ -383,7 +383,7 @@ export function Landing({ onLogin }: LandingProps) {
                 <input className="w-full glass-input px-4 py-2.5 text-sm rounded-xl" placeholder="Your name" required />
                 <input type="email" className="w-full glass-input px-4 py-2.5 text-sm rounded-xl" placeholder="Your email" required />
                 <textarea className="w-full glass-input px-4 py-2.5 text-sm rounded-xl" placeholder="Your message" rows={4} required />
-                <button type="submit" className="w-full rounded-xl bg-primary text-primary-foreground py-2.5 text-sm font-medium hover:opacity-90 transition-opacity">
+                <button type="submit" className="liquid-button w-full rounded-xl text-primary-foreground py-2.5 text-sm font-medium">
                   Send message
                 </button>
               </form>
