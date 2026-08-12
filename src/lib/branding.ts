@@ -6,14 +6,14 @@
 export const branding = {
   name: process.env.NEXT_PUBLIC_SCHOOL_NAME || "Kaliachak Abasik Mission",
   shortName: "KAM",
-  tagline: process.env.NEXT_PUBLIC_SCHOOL_TAGLINE || "Knowledge • Discipline • Character",
-  logoUrl: process.env.NEXT_PUBLIC_SCHOOL_LOGO_URL || "/kam-logo.svg",
-  faviconUrl: process.env.NEXT_PUBLIC_SCHOOL_FAVICON_URL || "/kam-logo.svg",
+  tagline: process.env.NEXT_PUBLIC_SCHOOL_TAGLINE || "Making Power of Creativity",
+  logoUrl: process.env.NEXT_PUBLIC_SCHOOL_LOGO_URL || "/kam-logo.png",
+  faviconUrl: process.env.NEXT_PUBLIC_SCHOOL_FAVICON_URL || "/kam-logo.png",
   address: "Kaliachak, Malda District, West Bengal 732201, India",
   phone: "+91 00000 00000",
   email: "info@kaliachakmission.edu.in",
   academicSession: "2025-2026",
-  establishedYear: 2008,
+  establishedYear: 2005,
   website: "https://kaliachakmission.edu.in",
   socials: {
     facebook: "#",

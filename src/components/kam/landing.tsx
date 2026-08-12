@@ -64,9 +64,9 @@ export function Landing({ onLogin }: LandingProps) {
                 <span className="gradient-text">operating system.</span>
               </h1>
               <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
-                {branding.name} blends a century of educational tradition with a modern learning platform —
-                attendance, exams, quizzes, results, syllabus tracking, and AI-assisted classroom tools,
-                all in one elegant portal.
+                Established in 2005, {branding.name} has been serving Kaliachak, Malda with affordable,
+                high-quality education. Our smart portal brings attendance, exams, quizzes, results,
+                syllabus tracking, and AI-assisted classroom tools together — Making Power of Creativity.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button
@@ -83,7 +83,7 @@ export function Landing({ onLogin }: LandingProps) {
                 </a>
               </div>
               <div className="mt-8 flex flex-wrap gap-6 text-xs text-muted-foreground">
-                <div className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-emerald-500" /> WBBSE curriculum</div>
+                <div className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-emerald-500" /> Estd. 2005 • Kaliachak, Malda</div>
                 <div className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-emerald-500" /> Classes V – X</div>
                 <div className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-emerald-500" /> English & Bengali medium</div>
               </div>
@@ -150,7 +150,7 @@ export function Landing({ onLogin }: LandingProps) {
                 Established in {branding.establishedYear}, {branding.name} has been serving the families of Kaliachak
                 and the surrounding villages of Malda district with a commitment to affordable, high-quality education.
                 Our campus blends rigorous academics with strong moral foundations, helping students grow into
-                thoughtful, capable, and responsible citizens.
+                thoughtful, capable, and responsible citizens — living our motto "Making Power of Creativity."
               </p>
               <p className="mt-3 text-muted-foreground leading-relaxed">
                 From Classes V to X, we follow the WBBSE curriculum in both English and Bengali medium streams,
@@ -158,7 +158,7 @@ export function Landing({ onLogin }: LandingProps) {
                 our community connected beyond the classroom.
               </p>
               <div className="mt-6 grid grid-cols-3 gap-4">
-                <div><p className="text-2xl font-bold">17+</p><p className="text-xs text-muted-foreground">Years of service</p></div>
+                <div><p className="text-2xl font-bold">20+</p><p className="text-xs text-muted-foreground">Years of service</p></div>
                 <div><p className="text-2xl font-bold">580+</p><p className="text-xs text-muted-foreground">Students enrolled</p></div>
                 <div><p className="text-2xl font-bold">25+</p><p className="text-xs text-muted-foreground">Expert faculty</p></div>
               </div>

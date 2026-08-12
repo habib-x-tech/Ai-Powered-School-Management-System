@@ -151,13 +151,28 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 // ---------- KAM logo mark ----------
+// Renders the official school emblem. The image is a circular seal; we wrap
+// it in a soft rounded container with a subtle glow for premium feel.
 export function KamLogo({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <div
-      className={cn("inline-flex items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-purple-500 text-white font-bold shadow-lg", className)}
-      style={{ width: size, height: size, fontSize: size * 0.32 }}
+      className={cn("relative inline-flex items-center justify-center shrink-0", className)}
+      style={{ width: size, height: size }}
     >
-      KAM
+      {/* Soft ambient glow */}
+      <div
+        className="absolute inset-0 rounded-full blur-md opacity-50"
+        style={{
+          background: "conic-gradient(from 0deg, oklch(0.59 0.22 256), oklch(0.62 0.24 310), oklch(0.66 0.24 350), oklch(0.65 0.22 160), oklch(0.59 0.22 256))",
+        }}
+      />
+      {/* Logo image */}
+      <img
+        src="/kam-logo.png"
+        alt="Kaliachak Abasik Mission logo"
+        className="relative h-full w-full object-contain rounded-full"
+        style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.18))" }}
+      />
     </div>
   );
 }
