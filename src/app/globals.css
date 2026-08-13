@@ -73,9 +73,9 @@
   --muted: oklch(0.94 0.006 270 / 80%);
   --muted-foreground: oklch(0.42 0.015 270);
 
-  /* Accent — Warm Amber (#F59E0B) — complementary contrast to indigo */
-  --accent: oklch(0.78 0.16 75);
-  --accent-foreground: oklch(0.2 0.03 75);
+  /* Accent — soft indigo-purple blend (NOT amber — amber is reserved for explicit warnings only) */
+  --accent: oklch(0.62 0.18 290 / 50%);
+  --accent-foreground: oklch(0.99 0 0);
 
   /* Destructive — deep red */
   --destructive: oklch(0.58 0.24 25);
@@ -131,9 +131,9 @@
   --muted: oklch(0.24 0.015 270 / 70%);
   --muted-foreground: oklch(0.72 0.012 270);
 
-  /* Accent — Bright Amber (complementary to indigo) */
-  --accent: oklch(0.82 0.15 75);
-  --accent-foreground: oklch(0.18 0.03 75);
+  /* Accent — bright indigo-purple blend (NOT amber — amber is reserved for explicit warnings only) */
+  --accent: oklch(0.42 0.12 290 / 60%);
+  --accent-foreground: oklch(0.97 0.005 270);
 
   /* Destructive — bright red */
   --destructive: oklch(0.7 0.22 25);
@@ -526,11 +526,12 @@
   0% { background-position: -1000px 0; }
   100% { background-position: 1000px 0; }
 }
+/* Water-like indigo shimmer — flows like a liquid, not a harsh white flash */
 .shimmer {
   background: linear-gradient(90deg,
-    oklch(0.9 0 0 / 0.1) 0%,
-    oklch(1 0 0 / 0.25) 50%,
-    oklch(0.9 0 0 / 0.1) 100%);
+    oklch(0.52 0.21 270 / 0.05) 0%,
+    oklch(0.52 0.21 270 / 0.15) 50%,
+    oklch(0.52 0.21 270 / 0.05) 100%);
   background-size: 2000px 100%;
   animation: shimmer 2s linear infinite;
 }

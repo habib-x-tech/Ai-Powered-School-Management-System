@@ -53,7 +53,9 @@ export function TeacherAttendance() {
     if (data) {
       const map: Record<string, { status: string; confidence: number | null }> = {};
       for (const s of data.students) {
-        map[s.id] = { status: s.status === "not-marked" ? "absent" : s.status, confidence: s.confidence };
+        // Preserve the actual status — including "not-marked" so the UI shows
+        // the correct neutral state instead of forcing everyone to "absent".
+        map[s.id] = { status: s.status, confidence: s.confidence };
       }
       setStatuses(map);
     }
@@ -74,15 +76,18 @@ export function TeacherAttendance() {
     if (!classId || !data) return;
     setSaving(true);
     try {
+      // Build records — any student still "not-marked" defaults to "absent" on save
+      // (so we don't silently save partial attendance as all-absent in the DB).
       const records = (data.students ?? []).map(s => ({
         studentId: s.id,
-        status: statuses[s.id]?.status ?? "absent",
+        status: statuses[s.id]?.status === "not-marked" ? "absent" : (statuses[s.id]?.status ?? "absent"),
         confidence: statuses[s.id]?.confidence ?? null,
       }));
       await apiPost("/api/attendance", {
         classId, sectionId: sectionId || null, subjectId: subjectId || null, date, method, records,
       });
-      toast.success(`Attendance saved — ${records.filter(r => r.status === "present").length}/${records.length} present.`);
+      const presentCount = records.filter(r => r.status === "present").length;
+      toast.success(`Attendance saved — ${presentCount}/${records.length} present.`);
       refetch();
     } catch (e) {
       toast.error((e as Error).message);
@@ -175,8 +180,17 @@ export function TeacherAttendance() {
 
   useEffect(() => () => stopCamera(), []);
 
+  // Count only actively-marked students for the live summary. "not-marked"
+  // students are excluded so the percentage doesn't artificially drop to 0%.
   const presentCount = Object.values(statuses).filter(s => s.status === "present").length;
+  const absentCount = Object.values(statuses).filter(s => s.status === "absent").length;
+  const lateCount = Object.values(statuses).filter(s => s.status === "late").length;
+  const markedCount = presentCount + absentCount + lateCount;
   const total = data?.students.length ?? 0;
+  const notMarkedCount = total - markedCount;
+  // Percentage is based on MARKED students only — so an unmarked class shows
+  // "—" instead of a misleading 0%.
+  const livePercentage = markedCount > 0 ? Math.round((presentCount / markedCount) * 100) : null;
 
   return (
     <div className="space-y-6">
@@ -343,14 +357,30 @@ export function TeacherAttendance() {
               <div>
                 <h3 className="font-semibold">Students — {data.students.length}</h3>
                 <p className="text-xs text-muted-foreground">
-                  {presentCount} present • {total - presentCount} absent • {Math.round((presentCount / Math.max(1, total)) * 100)}%
+                  {markedCount > 0 ? (
+                    <>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-medium">{presentCount} present</span>
+                      {" • "}
+                      <span className="text-rose-600 dark:text-rose-400 font-medium">{absentCount} absent</span>
+                      {lateCount > 0 && <>{" • "}
+                        <span className="text-amber-600 dark:text-amber-400 font-medium">{lateCount} late</span>
+                      </>}
+                      {notMarkedCount > 0 && <>{" • "}
+                        <span className="text-muted-foreground font-medium">{notMarkedCount} not marked</span>
+                      </>}
+                      {" • "}
+                      <span className="font-semibold text-foreground">{livePercentage}%</span>
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">Mark students to see live summary</span>
+                  )}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Button onClick={markAllPresent} variant="outline" size="sm">
                   <Check className="h-3.5 w-3.5 mr-1" /> All present
                 </Button>
-                <Button onClick={save} disabled={saving || !classId}>
+                <Button onClick={save} disabled={saving || !classId || markedCount === 0}>
                   {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
                   Save Attendance
                 </Button>
@@ -360,9 +390,10 @@ export function TeacherAttendance() {
               {data.students.length === 0 ? (
                 <EmptyState title="No students in this class" />
               ) : data.students.map(s => {
-                const cur = statuses[s.id] ?? { status: "absent", confidence: null };
+                const cur = statuses[s.id] ?? { status: "not-marked", confidence: null };
+                const isMarked = cur.status !== "not-marked";
                 return (
-                  <div key={s.id} className="flex items-center gap-3 glass-soft rounded-xl p-3">
+                  <div key={s.id} className={`flex items-center gap-3 glass-soft rounded-xl p-3 transition-all ${!isMarked ? "opacity-70" : ""}`}>
                     <div className="text-xs font-mono text-muted-foreground w-10 shrink-0">{s.rollNumber}</div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{s.name}</p>
