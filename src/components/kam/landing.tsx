@@ -329,8 +329,8 @@ export function Landing({ onLogin }: LandingProps) {
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="glass-strong rounded-3xl p-8 sm:p-12 text-center premium-shadow relative overflow-hidden">
-            <div className="absolute -top-20 -right-20 h-60 w-60 rounded-full bg-primary/20 blur-3xl" />
-            <div className="absolute -bottom-20 -left-20 h-60 w-60 rounded-full bg-purple-500/20 blur-3xl" />
+            <div className="hidden lg:block absolute -top-20 -right-20 h-60 w-60 rounded-full bg-primary/20 blur-3xl pointer-events-none" aria-hidden="true" />
+            <div className="hidden lg:block absolute -bottom-20 -left-20 h-60 w-60 rounded-full bg-purple-500/20 blur-3xl pointer-events-none" aria-hidden="true" />
             <div className="relative">
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Ready to access the portal?</h2>
               <p className="mt-3 text-muted-foreground max-w-xl mx-auto">

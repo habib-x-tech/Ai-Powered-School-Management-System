@@ -2,7 +2,6 @@
 import { useApi } from "@/hooks/use-api";
 import { GlassCard, StatCard, EmptyState, LoadingState, ProgressBar, SectionTitle, StatusBadge } from "@/components/kam/primitives";
 import { CalendarCheck, GraduationCap, BookOpen, BookMarked, Bell, Calendar, AlertTriangle, ArrowRight, Clock } from "lucide-react";
-import { motion } from "framer-motion";
 
 interface StudentDashboard {
   role: "student";
@@ -27,9 +26,9 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
   return (
     <div className="space-y-6">
       {/* Welcome */}
-      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="animate-fade-in">
         <GlassCard className="relative overflow-hidden">
-          <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-primary/15 blur-3xl" />
+          <div className="hidden lg:block absolute -top-16 -right-16 h-40 w-40 rounded-full bg-primary/15 blur-3xl pointer-events-none" aria-hidden="true" />
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <p className="text-xs text-muted-foreground">Welcome back,</p>
@@ -52,7 +51,7 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
             </div>
           )}
         </GlassCard>
-      </motion.div>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

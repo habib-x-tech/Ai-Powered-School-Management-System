@@ -2,7 +2,6 @@
 import { useApi } from "@/hooks/use-api";
 import { GlassCard, StatCard, EmptyState, LoadingState, SectionTitle, StatusBadge } from "@/components/kam/primitives";
 import { Users, CalendarCheck, BookOpen, BookMarked, FileText, Clock, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 interface TeacherDashboard {
@@ -26,9 +25,9 @@ export function TeacherOverview({ onNavigate }: { onNavigate: (k: string) => voi
 
   return (
     <div className="space-y-6">
-      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="animate-fade-in">
         <GlassCard className="relative overflow-hidden">
-          <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-primary/15 blur-3xl" />
+          <div className="hidden lg:block absolute -top-16 -right-16 h-40 w-40 rounded-full bg-primary/15 blur-3xl pointer-events-none" aria-hidden="true" />
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <p className="text-xs text-muted-foreground">Good day,</p>
@@ -47,7 +46,7 @@ export function TeacherOverview({ onNavigate }: { onNavigate: (k: string) => voi
             </div>
           </div>
         </GlassCard>
-      </motion.div>
+      </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="animate-spring-in stagger-1"><StatCard label="Students" value={data.stats.totalStudents} icon={<Users className="h-4 w-4" />} accent="info" change={`${data.stats.assignedClasses} classes`} /></div>

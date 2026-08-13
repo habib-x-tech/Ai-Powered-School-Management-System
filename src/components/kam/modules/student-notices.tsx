@@ -2,7 +2,6 @@
 import { useApi } from "@/hooks/use-api";
 import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge } from "@/components/kam/primitives";
 import { Bell, Pin, Paperclip, Calendar } from "lucide-react";
-import { motion } from "framer-motion";
 
 interface Notice {
   id: string; title: string; content: string; audience: string; category: string;
@@ -54,10 +53,7 @@ export function StudentNotices() {
 
 function NoticeCard({ n, pinned }: { n: Notice; pinned?: boolean }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
+    <div className="animate-fade-in">
       <GlassCard className={pinned ? "border-primary/40" : ""}>
         <div className="flex items-start gap-2 mb-2">
           {pinned && <Pin className="h-3.5 w-3.5 text-primary mt-1 shrink-0" />}
@@ -80,6 +76,6 @@ function NoticeCard({ n, pinned }: { n: Notice; pinned?: boolean }) {
           <p className="text-[10px] text-muted-foreground mt-2">Valid until {new Date(n.expiryDate).toLocaleDateString()}</p>
         )}
       </GlassCard>
-    </motion.div>
+    </div>
   );
 }

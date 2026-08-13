@@ -36,7 +36,7 @@ export function StatCard({ label, value, icon, change, trend = "neutral", accent
 
   return (
     <div className={`ios-tile hover-lift p-5 bg-gradient-to-br ${accentStyles.tile}`}>
-      <div className={`absolute -top-10 -right-10 h-28 w-28 rounded-full blur-2xl pointer-events-none ${accentStyles.glow}`} />
+      <div className={`hidden lg:block absolute -top-10 -right-10 h-28 w-28 rounded-full blur-2xl pointer-events-none ${accentStyles.glow}`} aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[10px] uppercase tracking-[0.08em] text-muted-foreground font-semibold truncate">{label}</p>

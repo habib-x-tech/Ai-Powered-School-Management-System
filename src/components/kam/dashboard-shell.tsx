@@ -223,18 +223,10 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
         </header>
 
         {/* Page content */}
-        <main className="flex-1 px-4 sm:px-6 py-6 pb-24 lg:pb-6 max-w-7xl w-full mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeKey}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+        <main className="flex-1 px-4 sm:px-6 py-5 pb-24 lg:pb-6 max-w-7xl w-full mx-auto">
+          <div key={activeKey} className="animate-fade-in">
+            {children}
+          </div>
         </main>
       </div>
 
