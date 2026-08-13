@@ -6,13 +6,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 // ---------- Glass Card ----------
 export function GlassCard({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("glass p-6", className)} {...props}>
+    <div className={cn("glass p-5 sm:p-6", className)} {...props}>
       {children}
     </div>
   );
 }
 
 // ---------- Stat Card ----------
+// iOS Control Center-inspired tile: monochromatic opacity layering,
+// squircle shape, subtle ambient color pickup, tabular numerals.
 interface StatCardProps {
   label: string;
   value: string | number;
@@ -23,35 +25,35 @@ interface StatCardProps {
 }
 
 export function StatCard({ label, value, icon, change, trend = "neutral", accent = "default" }: StatCardProps) {
-  // Refined accent palette — indigo as default, amber/teal/rose for variety
-  const accentClasses = {
-    default: { bg: "from-indigo-500/15 to-indigo-500/5", text: "text-indigo-600 dark:text-indigo-400", glow: "bg-indigo-500/20" },
-    success: { bg: "from-emerald-500/15 to-emerald-500/5", text: "text-emerald-600 dark:text-emerald-400", glow: "bg-emerald-500/20" },
-    warning: { bg: "from-amber-500/15 to-amber-500/5", text: "text-amber-600 dark:text-amber-400", glow: "bg-amber-500/20" },
-    danger: { bg: "from-rose-500/15 to-rose-500/5", text: "text-rose-600 dark:text-rose-400", glow: "bg-rose-500/20" },
-    info: { bg: "from-teal-500/15 to-teal-500/5", text: "text-teal-600 dark:text-teal-400", glow: "bg-teal-500/20" },
+  // Refined accent palette — indigo default, semantic colors only where meaningful
+  const accentStyles = {
+    default: { tile: "from-indigo-500/12 to-indigo-500/4", icon: "text-indigo-600 dark:text-indigo-400", glow: "bg-indigo-500/15" },
+    success: { tile: "from-emerald-500/12 to-emerald-500/4", icon: "text-emerald-600 dark:text-emerald-400", glow: "bg-emerald-500/15" },
+    warning: { tile: "from-amber-500/12 to-amber-500/4", icon: "text-amber-600 dark:text-amber-400", glow: "bg-amber-500/15" },
+    danger: { tile: "from-rose-500/12 to-rose-500/4", icon: "text-rose-600 dark:text-rose-400", glow: "bg-rose-500/15" },
+    info: { tile: "from-teal-500/12 to-teal-500/4", icon: "text-teal-600 dark:text-teal-400", glow: "bg-teal-500/15" },
   }[accent];
 
   return (
-    <GlassCard className="relative overflow-hidden hover-lift">
-      <div className={cn("absolute -top-12 -right-12 h-32 w-32 rounded-full blur-2xl", accentClasses.glow)} />
-      <div className="relative flex items-start justify-between">
-        <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">{value}</p>
+    <div className={`ios-tile hover-lift p-5 bg-gradient-to-br ${accentStyles.tile}`}>
+      <div className={`absolute -top-10 -right-10 h-28 w-28 rounded-full blur-2xl pointer-events-none ${accentStyles.glow}`} />
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] uppercase tracking-[0.08em] text-muted-foreground font-semibold truncate">{label}</p>
+          <p className="mt-2 text-[2rem] leading-none font-bold tracking-tight text-foreground tabular-nums">{value}</p>
           {change && (
-            <p className={cn("mt-1 text-xs font-medium", trend === "up" ? "text-emerald-500" : trend === "down" ? "text-rose-500" : "text-muted-foreground")}>
+            <p className={`mt-2 text-[11px] font-medium tabular-nums ${trend === "up" ? "text-emerald-500" : trend === "down" ? "text-rose-500" : "text-muted-foreground"}`}>
               {trend === "up" ? "▲" : trend === "down" ? "▼" : "•"} {change}
             </p>
           )}
         </div>
         {icon && (
-          <div className={cn("rounded-xl bg-gradient-to-br p-3 shrink-0", accentClasses.bg, accentClasses.text)}>
+          <div className={`shrink-0 rounded-[0.875rem] bg-gradient-to-br from-white/40 to-white/5 dark:from-white/10 dark:to-white/0 p-2.5 ${accentStyles.icon}`}>
             {icon}
           </div>
         )}
       </div>
-    </GlassCard>
+    </div>
   );
 }
 
@@ -112,12 +114,12 @@ export function ProgressBar({ value, className, accent }: { value: number; class
 // ---------- Page Header ----------
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
+      <div className="min-w-0">
+        <h1 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight leading-tight">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-sm text-muted-foreground leading-snug">{subtitle}</p>}
       </div>
-      {action && <div className="flex gap-2">{action}</div>}
+      {action && <div className="flex gap-2 shrink-0">{action}</div>}
     </div>
   );
 }
@@ -126,7 +128,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-[0.95rem] font-semibold tracking-tight">{title}</h2>
       {action}
     </div>
   );

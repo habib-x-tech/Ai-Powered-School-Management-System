@@ -49,11 +49,11 @@ export function TeacherOverview({ onNavigate }: { onNavigate: (k: string) => voi
         </GlassCard>
       </motion.div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Students" value={data.stats.totalStudents} icon={<Users className="h-4 w-4" />} accent="info" change={`${data.stats.assignedClasses} classes`} />
-        <StatCard label="Today's Attendance" value={data.stats.todaySessions === 0 ? "—" : `${data.stats.todayAttendancePct}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.todaySessions === 0 ? "default" : (data.stats.todayAttendancePct >= 75 ? "success" : "warning")} change={`${data.stats.todaySessions} sessions`} />
-        <StatCard label="Pending Sheets" value={data.stats.pendingAnswerSheets} icon={<FileText className="h-4 w-4" />} accent={data.stats.pendingAnswerSheets > 0 ? "warning" : "success"} />
-        <StatCard label="Avg Performance" value={`${data.stats.averagePerformance}%`} icon={<BookOpen className="h-4 w-4" />} accent="default" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="animate-spring-in stagger-1"><StatCard label="Students" value={data.stats.totalStudents} icon={<Users className="h-4 w-4" />} accent="info" change={`${data.stats.assignedClasses} classes`} /></div>
+        <div className="animate-spring-in stagger-2"><StatCard label="Today's Attendance" value={data.stats.todaySessions === 0 ? "—" : `${data.stats.todayAttendancePct}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.todaySessions === 0 ? "default" : (data.stats.todayAttendancePct >= 75 ? "success" : "warning")} change={`${data.stats.todaySessions} sessions`} /></div>
+        <div className="animate-spring-in stagger-3"><StatCard label="Pending Sheets" value={data.stats.pendingAnswerSheets} icon={<FileText className="h-4 w-4" />} accent={data.stats.pendingAnswerSheets > 0 ? "warning" : "success"} /></div>
+        <div className="animate-spring-in stagger-4"><StatCard label="Avg Performance" value={`${data.stats.averagePerformance}%`} icon={<BookOpen className="h-4 w-4" />} accent="default" /></div>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4">

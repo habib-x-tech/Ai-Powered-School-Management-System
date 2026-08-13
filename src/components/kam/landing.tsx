@@ -19,26 +19,30 @@ export function Landing({ onLogin }: LandingProps) {
       {/* Nav */}
       <header className="sticky top-0 z-40 safe-top">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mt-3 glass-strong rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <KamLogo size={36} />
-              <div className="leading-tight">
-                <p className="font-semibold text-sm">{branding.name}</p>
+          <div className="mt-3 glass-strong rounded-[1.25rem] px-4 sm:px-5 h-14 flex items-center justify-between">
+            <div className="flex items-center gap-3 min-w-0">
+              <KamLogo size={34} />
+              <div className="leading-tight min-w-0">
+                <p className="font-semibold text-[0.825rem] tracking-tight truncate">{branding.name}</p>
                 <p className="text-[10px] text-muted-foreground hidden sm:block">{branding.tagline}</p>
               </div>
             </div>
-            <nav className="hidden md:flex items-center gap-1">
-              <a href="#about" className="px-3 py-1.5 text-sm hover:text-primary transition-colors">About</a>
-              <a href="#excellence" className="px-3 py-1.5 text-sm hover:text-primary transition-colors">Excellence</a>
-              <a href="#platform" className="px-3 py-1.5 text-sm hover:text-primary transition-colors">Platform</a>
-              <a href="#features" className="px-3 py-1.5 text-sm hover:text-primary transition-colors">Features</a>
-              <a href="#contact" className="px-3 py-1.5 text-sm hover:text-primary transition-colors">Contact</a>
+            <nav className="hidden md:flex items-center gap-0.5">
+              {[
+                { href: "#about", label: "About" },
+                { href: "#excellence", label: "Excellence" },
+                { href: "#platform", label: "Platform" },
+                { href: "#features", label: "Features" },
+                { href: "#contact", label: "Contact" },
+              ].map(item => (
+                <a key={item.href} href={item.href} className="px-3 py-1.5 text-[0.825rem] font-medium text-muted-foreground hover:text-foreground rounded-[0.5rem] hover:bg-muted/50 transition-colors">{item.label}</a>
+              ))}
             </nav>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <ThemeToggle />
               <button
                 onClick={() => onLogin()}
-                className="liquid-button inline-flex items-center gap-1.5 rounded-xl text-primary-foreground px-4 py-2 text-sm font-medium"
+                className="liquid-button inline-flex items-center gap-1.5 rounded-[0.75rem] text-primary-foreground px-4 py-2 text-[0.825rem] font-semibold"
               >
                 Sign In <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -49,40 +53,44 @@ export function Landing({ onLogin }: LandingProps) {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 sm:py-20 lg:py-28">
-          <div className="grid lg:grid-cols-2 gap-10 items-center">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-14 sm:py-20 lg:py-28">
+          <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-14 items-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <div className="inline-flex items-center gap-2 rounded-full glass-soft px-3 py-1 text-xs text-muted-foreground mb-5">
-                <Sparkles className="h-3 w-3 text-primary" /> Admissions open for {branding.academicSession}
+              <div className="inline-flex items-center gap-2 rounded-full glass-soft px-3.5 py-1.5 text-[11px] font-medium text-muted-foreground mb-6">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500/60 animate-ping" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                </span>
+                Admissions open for {branding.academicSession}
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+              <h1 className="text-[2.5rem] sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.025em] leading-[1.02]">
                 A premium smart school<br />
                 <span className="gradient-text">operating system.</span>
               </h1>
-              <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
+              <p className="mt-6 text-base sm:text-[1.05rem] text-muted-foreground max-w-xl leading-relaxed">
                 Established in 2005, {branding.name} has been serving Kaliachak, Malda with affordable,
                 high-quality education. Our smart portal brings attendance, exams, quizzes, results,
-                syllabus tracking, and AI-assisted classroom tools together — Making Power of Creativity.
+                syllabus tracking, and AI-assisted classroom tools together — <span className="text-foreground font-medium">Making Power of Creativity.</span>
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <button
                   onClick={() => onLogin()}
-                  className="liquid-button inline-flex items-center gap-2 rounded-xl text-primary-foreground px-5 py-3 text-sm font-medium"
+                  className="liquid-button inline-flex items-center gap-2 rounded-[0.875rem] text-primary-foreground px-6 py-3 text-sm font-semibold"
                 >
                   Access Portal <ArrowRight className="h-4 w-4" />
                 </button>
                 <a
                   href="#features"
-                  className="inline-flex items-center gap-2 rounded-xl glass px-5 py-3 text-sm font-medium hover:bg-card/80 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-[0.875rem] glass px-6 py-3 text-sm font-semibold hover-lift"
                 >
                   Explore features
                 </a>
               </div>
-              <div className="mt-8 flex flex-wrap gap-6 text-xs text-muted-foreground">
+              <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-xs text-muted-foreground">
                 <div className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-emerald-500" /> Estd. 2005 • Kaliachak, Malda</div>
                 <div className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-emerald-500" /> Classes V – X</div>
                 <div className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-emerald-500" /> English & Bengali medium</div>
@@ -90,46 +98,46 @@ export function Landing({ onLogin }: LandingProps) {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.15 }}
               className="relative"
             >
-              <div className="glass-strong rounded-3xl p-6 premium-shadow">
-                <div className="flex items-center justify-between mb-4">
+              <div className="glass-strong rounded-[1.75rem] p-5 sm:p-6 premium-shadow">
+                <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2">
-                    <div className="h-3 w-3 rounded-full bg-rose-400" />
-                    <div className="h-3 w-3 rounded-full bg-amber-400" />
-                    <div className="h-3 w-3 rounded-full bg-emerald-400" />
+                    <div className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                    <div className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                    <div className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
                   </div>
-                  <span className="text-xs text-muted-foreground">dashboard.kaliachakmission.edu.in</span>
+                  <span className="text-[10px] text-muted-foreground font-mono">dashboard.kaliachakmission.edu.in</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="glass-soft rounded-2xl p-4">
-                    <p className="text-xs text-muted-foreground">Attendance</p>
-                    <p className="mt-1 text-2xl font-bold">87.5%</p>
-                    <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: "87%" }} /></div>
+                  <div className="ios-tile p-4">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Attendance</p>
+                    <p className="mt-1.5 text-[1.75rem] leading-none font-bold tabular-nums">87.5<span className="text-base text-muted-foreground">%</span></p>
+                    <div className="mt-2.5 h-1 rounded-full bg-muted overflow-hidden"><div className="h-full bg-gradient-to-r from-emerald-500/80 to-emerald-500 rounded-full" style={{ width: "87%" }} /></div>
                   </div>
-                  <div className="glass-soft rounded-2xl p-4">
-                    <p className="text-xs text-muted-foreground">Average</p>
-                    <p className="mt-1 text-2xl font-bold">A</p>
-                    <p className="text-xs text-emerald-500">↑ 4.2% this term</p>
+                  <div className="ios-tile p-4">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Average</p>
+                    <p className="mt-1.5 text-[1.75rem] leading-none font-bold tabular-nums">A<span className="text-base text-emerald-500">+</span></p>
+                    <p className="mt-2 text-[10px] text-emerald-500 font-medium tabular-nums">▲ 4.2% this term</p>
                   </div>
-                  <div className="glass-soft rounded-2xl p-4 col-span-2">
-                    <p className="text-xs text-muted-foreground mb-2">Weekly performance</p>
+                  <div className="ios-tile p-4 col-span-2">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2.5">Weekly performance</p>
                     <div className="flex items-end gap-1.5 h-16">
                       {[40, 65, 50, 80, 70, 95, 75].map((h, i) => (
-                        <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-primary/40 to-primary" style={{ height: `${h}%` }} />
+                        <div key={i} className="flex-1 rounded-t-[0.25rem] bg-gradient-to-t from-primary/30 to-primary transition-all hover:from-primary/50 hover:to-primary" style={{ height: `${h}%` }} />
                       ))}
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="absolute -bottom-4 -left-4 glass-strong rounded-2xl p-3 premium-shadow hidden sm:block">
-                <div className="flex items-center gap-2">
-                  <div className="rounded-lg bg-emerald-500/15 p-2 text-emerald-500"><Award className="h-4 w-4" /></div>
+              <div className="absolute -bottom-4 -left-4 glass-strong rounded-[1rem] p-3 premium-shadow hidden sm:block">
+                <div className="flex items-center gap-2.5">
+                  <div className="rounded-[0.625rem] bg-emerald-500/15 p-2 text-emerald-500"><Award className="h-4 w-4" /></div>
                   <div>
-                    <p className="text-xs font-medium">3rd rank</p>
+                    <p className="text-xs font-semibold">3rd rank</p>
                     <p className="text-[10px] text-muted-foreground">Half-Yearly 2025</p>
                   </div>
                 </div>

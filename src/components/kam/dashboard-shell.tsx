@@ -54,40 +54,42 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden lg:flex flex-col w-64 shrink-0 border-r border-border/40 bg-sidebar/60 backdrop-blur-xl"
+          "hidden lg:flex flex-col w-[15.5rem] shrink-0 border-r border-border/40 bg-sidebar/70 backdrop-blur-2xl"
         )}
       >
         <div className="px-5 py-5 flex items-center gap-3">
           <KamLogo size={36} />
-          <div className="leading-tight">
-            <p className="text-sm font-semibold">{branding.name}</p>
+          <div className="leading-tight min-w-0">
+            <p className="text-[0.825rem] font-semibold tracking-tight truncate">{branding.name}</p>
             <p className="text-[10px] text-muted-foreground capitalize">{user?.role} portal</p>
           </div>
         </div>
+        <div className="hairline mx-4" />
         <nav className="flex-1 px-3 py-3 overflow-y-auto">
           {navItems.map(item => (
             <button
               key={item.key}
               onClick={() => navigate(item.key)}
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors mb-0.5",
+                "w-full flex items-center gap-3 px-3 py-2 rounded-[0.7rem] text-[0.825rem] font-medium transition-all duration-200 mb-0.5",
                 activeKey === item.key
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               )}
             >
-              <item.icon className="h-4 w-4 shrink-0" />
+              <item.icon className={cn("h-4 w-4 shrink-0 transition-transform", activeKey === item.key && "scale-105")} />
               <span className="flex-1 text-left truncate">{item.label}</span>
               {item.badge ? (
-                <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{item.badge}</Badge>
+                <Badge variant="secondary" className="h-5 px-1.5 text-[10px] rounded-full">{item.badge}</Badge>
               ) : null}
             </button>
           ))}
         </nav>
-        <div className="p-3 border-t border-border/40">
-          <div className="flex items-center gap-2 px-2 py-2 rounded-xl glass-soft">
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="text-xs bg-primary/15 text-primary">{initials}</AvatarFallback>
+        <div className="hairline mx-4" />
+        <div className="p-3">
+          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-[0.875rem] glass-soft">
+            <Avatar className="h-8 w-8 rounded-[0.625rem]">
+              <AvatarFallback className="text-xs bg-primary/15 text-primary rounded-[0.625rem] font-semibold">{initials}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium truncate">{user?.name}</p>
@@ -95,8 +97,9 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
             </div>
             <button
               onClick={() => logout()}
-              className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground hover:text-rose-500"
+              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors"
               title="Sign out"
+              aria-label="Sign out"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -164,32 +167,36 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 safe-top border-b border-border/40 bg-background/70 backdrop-blur-xl">
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3">
-            <div className="flex items-center gap-2 min-w-0">
+        {/* Top bar — iOS-style frosted sticky */}
+        <header className="sticky top-0 z-30 safe-top border-b border-border/40 bg-background/60 backdrop-blur-2xl">
+          <div className="flex items-center justify-between px-4 sm:px-6 h-14">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden rounded-lg p-2 hover:bg-muted/40"
+                className="lg:hidden rounded-[0.625rem] p-1.5 hover:bg-muted/50 transition-colors"
                 aria-label="Open menu"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4.5 w-4.5" />
               </button>
               <div className="flex items-center gap-2 min-w-0">
-                {activeItem && <activeItem.icon className="h-4 w-4 text-primary shrink-0" />}
-                <h1 className="text-base sm:text-lg font-semibold truncate">{activeItem?.label}</h1>
-                <ChevronRight className="h-3 w-3 text-muted-foreground hidden sm:block shrink-0" />
-                <span className="text-xs text-muted-foreground hidden sm:block capitalize">{user?.role}</span>
+                {activeItem && (
+                  <div className="rounded-[0.5rem] bg-primary/10 p-1.5 hidden sm:block">
+                    <activeItem.icon className="h-3.5 w-3.5 text-primary shrink-0" />
+                  </div>
+                )}
+                <h1 className="text-[0.95rem] font-semibold tracking-tight truncate">{activeItem?.label}</h1>
+                <ChevronRight className="h-3 w-3 text-muted-foreground/60 hidden sm:block shrink-0" />
+                <span className="text-[11px] text-muted-foreground/80 hidden sm:block capitalize font-medium">{user?.role}</span>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-1.5">
               <ThemeToggle />
               <NotificationsBell unread={notifData?.unreadCount ?? 0} onNavigate={navigate} />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="rounded-full hover:ring-2 ring-primary/30 transition">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="text-xs bg-primary/15 text-primary">{initials}</AvatarFallback>
+                  <button className="rounded-[0.625rem] hover:ring-2 ring-primary/25 transition p-0.5" aria-label="User menu">
+                    <Avatar className="h-7 w-7 rounded-[0.5rem]">
+                      <AvatarFallback className="text-[11px] bg-primary/15 text-primary rounded-[0.5rem] font-semibold">{initials}</AvatarFallback>
                     </Avatar>
                   </button>
                 </DropdownMenuTrigger>
@@ -233,23 +240,23 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
 
       {/* Mobile bottom nav */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-strong border-t border-border/40 safe-bottom">
-        <div className="flex items-center justify-around px-2 py-1.5">
+        <div className="flex items-center justify-around px-1.5 py-1.5">
           {navItems.slice(0, 5).map(item => (
             <button
               key={item.key}
               onClick={() => navigate(item.key)}
               className={cn(
-                "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-[10px] min-w-[3.5rem]",
-                activeKey === item.key ? "text-primary" : "text-muted-foreground"
+                "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-[0.625rem] text-[10px] font-medium min-w-[3.5rem] transition-all duration-200",
+                activeKey === item.key ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <item.icon className="h-4 w-4" />
+              <item.icon className={cn("h-4 w-4 transition-transform", activeKey === item.key && "scale-110")} />
               <span className="truncate max-w-[3.5rem]">{item.label}</span>
             </button>
           ))}
           <button
             onClick={() => setMobileNavOpen(true)}
-            className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-[10px] text-muted-foreground"
+            className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-[0.625rem] text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <Menu className="h-4 w-4" /> More
           </button>

@@ -83,34 +83,34 @@ export function LoginDialog({ open, onClose, defaultRole }: LoginDialogProps) {
           initial={{ opacity: 0, scale: 0.96, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 8 }}
-          transition={{ duration: 0.18 }}
-          className="glass-strong rounded-3xl w-full max-w-md p-6 sm:p-8 premium-shadow relative"
+          transition={{ duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
+          className="glass-strong rounded-[1.75rem] w-full max-w-md p-6 sm:p-8 premium-shadow relative"
           onClick={(e) => e.stopPropagation()}
         >
           <button
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-4 right-4 rounded-lg p-1.5 hover:bg-muted/40"
+            className="absolute top-4 right-4 rounded-[0.5rem] p-1.5 hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
 
-          <div className="flex flex-col items-center text-center mb-5">
-            <KamLogo size={48} className="mb-3" />
-            <h2 className="text-xl font-bold">{branding.name}</h2>
-            <p className="text-xs text-muted-foreground">{branding.tagline}</p>
+          <div className="flex flex-col items-center text-center mb-6">
+            <KamLogo size={52} className="mb-3.5" />
+            <h2 className="text-lg font-bold tracking-tight">{branding.name}</h2>
+            <p className="text-[11px] text-muted-foreground mt-0.5">{branding.tagline}</p>
           </div>
 
           {mode === "login" && (
             <>
-              <div className="grid grid-cols-3 gap-2 mb-5 p-1 glass-soft rounded-xl">
+              <div className="grid grid-cols-3 gap-1.5 mb-5 p-1 glass-soft rounded-[0.875rem]">
                 {ROLE_TABS.map(t => (
                   <button
                     key={t.key}
                     onClick={() => { setRole(t.key); setEmail(t.email); setPassword(t.password); setError(null); }}
                     className={cn(
-                      "flex flex-col items-center gap-1 py-2 rounded-lg text-xs font-medium transition-colors",
-                      role === t.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                      "flex flex-col items-center gap-1 py-2 rounded-[0.625rem] text-[11px] font-semibold transition-all duration-200",
+                      role === t.key ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                     )}
                   >
                     <t.icon className="h-4 w-4" />
@@ -124,36 +124,37 @@ export function LoginDialog({ open, onClose, defaultRole }: LoginDialogProps) {
             </>
           )}
 
-          <form onSubmit={submit} className="space-y-3">
+          <form onSubmit={submit} className="space-y-3.5">
             <div>
-              <label className="text-xs text-muted-foreground">Email</label>
+              <label className="text-[11px] font-medium text-muted-foreground">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full glass-input px-4 py-2.5 text-sm rounded-xl outline-none focus:ring-2 focus:ring-primary/30"
+                className="mt-1 w-full glass-input px-4 py-2.5 text-sm outline-none"
                 placeholder="you@kaliachakmission.edu.in"
                 autoComplete="email"
               />
             </div>
             {mode === "login" && (
               <div>
-                <label className="text-xs text-muted-foreground">Password</label>
+                <label className="text-[11px] font-medium text-muted-foreground">Password</label>
                 <div className="relative mt-1">
                   <input
                     type={showPw ? "text" : "password"}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full glass-input px-4 py-2.5 text-sm rounded-xl outline-none focus:ring-2 focus:ring-primary/30 pr-10"
+                    className="w-full glass-input px-4 py-2.5 text-sm outline-none pr-10"
                     placeholder="••••••••"
                     autoComplete="current-password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPw(s => !s)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label={showPw ? "Hide password" : "Show password"}
                   >
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>

@@ -37,31 +37,33 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
+  /* iOS-style squircle radii — larger, more organic curves */
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-2xl: 2.25rem;
 }
 
 /* ===================================================================
-   LIGHT MODE — Warm paper white with deep indigo accents
-   High-contrast text, clean cards, minimal background tint
+   LIGHT MODE — iOS Control Center inspired
+   Warm off-white, monochromatic opacity layering, indigo accent
    =================================================================== */
 :root {
-  --radius: 1.125rem;
+  --radius: 1.25rem;
 
-  /* Background — warm off-white (paper-like) */
+  /* Background — warm paper white */
   --background: oklch(0.985 0.003 90);
   /* Foreground — true near-black for maximum contrast */
   --foreground: oklch(0.16 0.02 260);
 
-  /* Cards — solid white with crisp definition */
-  --card: oklch(1 0 0 / 78%);
+  /* Cards — solid white with depth (iOS uses translucency over wallpaper) */
+  --card: oklch(1 0 0 / 80%);
   --card-foreground: oklch(0.16 0.02 260);
-  --popover: oklch(1 0 0 / 95%);
+  --popover: oklch(1 0 0 / 96%);
   --popover-foreground: oklch(0.16 0.02 260);
 
-  /* Primary — Deep Indigo (#4F46E5) — sophisticated, premium */
+  /* Primary — Deep Indigo (#4F46E5) */
   --primary: oklch(0.52 0.21 270);
   --primary-foreground: oklch(0.99 0 0);
 
@@ -69,30 +71,30 @@
   --secondary: oklch(0.95 0.008 270);
   --secondary-foreground: oklch(0.25 0.03 270);
 
-  /* Muted — readable gray for secondary text */
+  /* Muted — readable gray */
   --muted: oklch(0.94 0.006 270 / 80%);
   --muted-foreground: oklch(0.42 0.015 270);
 
-  /* Accent — soft indigo-purple blend (NOT amber — amber is reserved for explicit warnings only) */
+  /* Accent — indigo-purple blend (amber reserved for warnings only) */
   --accent: oklch(0.62 0.18 290 / 50%);
   --accent-foreground: oklch(0.99 0 0);
 
   /* Destructive — deep red */
   --destructive: oklch(0.58 0.24 25);
 
-  /* Borders — visible hairline for definition */
+  /* Borders — visible hairline */
   --border: oklch(0.86 0.008 270 / 80%);
   --input: oklch(0.94 0.006 270 / 80%);
   --ring: oklch(0.52 0.21 270);
 
-  /* Chart palette — Indigo + Amber + supporting tones */
-  --chart-1: oklch(0.52 0.21 270);   /* Indigo (primary) */
-  --chart-2: oklch(0.78 0.16 75);    /* Amber (accent) */
-  --chart-3: oklch(0.62 0.2 165);    /* Teal */
+  /* Chart palette — refined jewel tones */
+  --chart-1: oklch(0.52 0.21 270);   /* Indigo */
+  --chart-2: oklch(0.62 0.2 165);    /* Teal */
+  --chart-3: oklch(0.72 0.19 65);    /* Amber */
   --chart-4: oklch(0.58 0.22 350);   /* Rose */
-  --chart-5: oklch(0.65 0.18 145);   /* Forest green */
+  --chart-5: oklch(0.65 0.18 145);   /* Forest */
 
-  /* Sidebar — solid frosted with strong border */
+  /* Sidebar — frosted with depth */
   --sidebar: oklch(0.99 0.002 270 / 88%);
   --sidebar-foreground: oklch(0.16 0.02 260);
   --sidebar-primary: oklch(0.52 0.21 270);
@@ -104,16 +106,16 @@
 }
 
 /* ===================================================================
-   DARK MODE — Deep navy-black with vibrant indigo + amber
-   True dark, high-contrast white text, jewel-tone accents
+   DARK MODE — iOS Control Center dark
+   True near-black, vibrant accent colors pop, layered translucency
    =================================================================== */
 .dark {
   /* Background — true deep navy-black */
-  --background: oklch(0.14 0.015 270);
-  /* Foreground — pure white for maximum contrast */
+  --background: oklch(0.13 0.015 270);
+  /* Foreground — pure white */
   --foreground: oklch(0.97 0.005 270);
 
-  /* Cards — elevated dark with crisp border (more translucent for liquid glass effect) */
+  /* Cards — elevated dark, more translucent for liquid glass effect */
   --card: oklch(0.21 0.025 270 / 55%);
   --card-foreground: oklch(0.97 0.005 270);
   --popover: oklch(0.22 0.025 270 / 92%);
@@ -127,28 +129,28 @@
   --secondary: oklch(0.26 0.018 270 / 70%);
   --secondary-foreground: oklch(0.95 0.005 270);
 
-  /* Muted — readable light gray for secondary text */
+  /* Muted — readable */
   --muted: oklch(0.24 0.015 270 / 70%);
   --muted-foreground: oklch(0.72 0.012 270);
 
-  /* Accent — bright indigo-purple blend (NOT amber — amber is reserved for explicit warnings only) */
+  /* Accent — bright indigo-purple blend */
   --accent: oklch(0.42 0.12 290 / 60%);
   --accent-foreground: oklch(0.97 0.005 270);
 
   /* Destructive — bright red */
   --destructive: oklch(0.7 0.22 25);
 
-  /* Borders — visible white hairline on dark */
+  /* Borders — visible white hairline */
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.68 0.2 270);
 
   /* Chart palette — bright jewel tones */
   --chart-1: oklch(0.68 0.2 270);    /* Indigo */
-  --chart-2: oklch(0.82 0.15 75);    /* Amber */
-  --chart-3: oklch(0.72 0.18 165);   /* Teal */
+  --chart-2: oklch(0.72 0.18 165);   /* Teal */
+  --chart-3: oklch(0.82 0.15 75);    /* Amber */
   --chart-4: oklch(0.7 0.22 350);    /* Rose */
-  --chart-5: oklch(0.75 0.18 145);   /* Forest green */
+  --chart-5: oklch(0.75 0.18 145);   /* Forest */
 
   /* Sidebar — deep frosted dark */
   --sidebar: oklch(0.16 0.015 270 / 90%);
@@ -170,82 +172,85 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* iOS-style font feature settings for cleaner numerals */
+    font-feature-settings: "cv11", "ss01", "ss03", "tnum", "cv05";
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01", "ss03";
-    /* Subtle, refined gradient — two color anchors only (indigo + amber)
-       so content remains the focus */
+    /* Refined ambient gradient — two color anchors, soft and premium */
     background-image:
-      radial-gradient(at 0% 0%, oklch(0.52 0.21 270 / 0.12) 0px, transparent 50%),
+      radial-gradient(at 0% 0%, oklch(0.52 0.21 270 / 0.14) 0px, transparent 50%),
       radial-gradient(at 100% 100%, oklch(0.78 0.16 75 / 0.10) 0px, transparent 50%);
     background-attachment: fixed;
   }
   .dark body {
-    /* Dark mode — same two anchors but brighter on near-black so liquid glass translucency is visible */
     background-image:
-      radial-gradient(at 0% 0%, oklch(0.55 0.2 270 / 0.35) 0px, transparent 50%),
+      radial-gradient(at 0% 0%, oklch(0.55 0.2 270 / 0.38) 0px, transparent 50%),
       radial-gradient(at 100% 100%, oklch(0.7 0.16 75 / 0.22) 0px, transparent 50%);
   }
 
-  /* Custom scrollbar — slim, refined */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  /* Premium slim scrollbar — iOS-style overlay */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.5 0.04 270 / 0.35);
+    background: oklch(0.5 0.04 270 / 0.25);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.52 0.21 270 / 0.6);
+    background: oklch(0.52 0.21 270 / 0.5);
     background-clip: padding-box;
   }
 
-  /* Stronger focus rings for accessibility */
+  /* Strong focus rings */
   *:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+
+  /* Refined typography scale — iOS-like weight hierarchy */
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  h4, h5, h6 {
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+  /* Tabular numbers for stats/data */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* ===================================================================
-   GLASS UTILITY CLASSES — iOS 18 "Liquid Glass" design language
-   Multi-layer specularity, edge highlights, depth-aware shadows
+   GLASS UTILITY CLASSES — iOS 18 "Liquid Glass" with Control Center depth
+   Multi-layer specularity + ambient color pickup + tactile shadows
    =================================================================== */
 @layer components {
   /*
    * Standard Liquid Glass card.
-   * Key effects (mimicking iOS 18):
-   *  1. Satin-layer backdrop blur (24px) for depth
-   *  2. Specular top-edge highlight (the bright rim)
-   *  3. Soft inner glow that picks up ambient color
-   *  4. Refraction edge (subtle 1px bright border on top, dark on bottom)
-   *  5. Layered drop shadow for floating-on-canvas feel
+   * iOS Control Center aesthetic: monochromatic opacity layering,
+   * soft ambient glow, tactile drop shadow.
    */
   .glass {
-    @apply backdrop-blur-2xl bg-card border border-border/70 rounded-2xl;
+    @apply backdrop-blur-2xl bg-card border border-border/60 rounded-[1.25rem];
     position: relative;
     background-image: linear-gradient(
       135deg,
-      oklch(1 0 0 / 0.18) 0%,
+      oklch(1 0 0 / 0.20) 0%,
       oklch(1 0 0 / 0.04) 40%,
       oklch(1 0 0 / 0) 60%,
       oklch(1 0 0 / 0.02) 100%
     );
     box-shadow:
-      /* Specular top edge highlight — bright rim catching ambient light */
       0 1px 1px 0 oklch(1 0 0 / 0.85) inset,
-      /* Soft inner glow — diffuse ambient color pickup */
       0 0 20px 0 oklch(1 0 0 / 0.06) inset,
-      /* Bottom inner shadow — depth */
       0 -1px 1px 0 oklch(0 0 0 / 0.04) inset,
-      /* Refraction: dark edge bottom */
       0 1px 0 0 oklch(0 0 0 / 0.06),
-      /* Ambient drop shadow */
       0 8px 24px -6px oklch(0.16 0.02 270 / 0.14),
       0 2px 8px -2px oklch(0.16 0.02 270 / 0.08),
-      /* Far ambient — gives the floating feel */
       0 20px 40px -16px oklch(0.16 0.02 270 / 0.10);
   }
   .dark .glass {
@@ -257,38 +262,29 @@
       oklch(1 0 0 / 0.05) 100%
     );
     box-shadow:
-      /* Bright specular top edge — like a glass rim catching light */
       0 1.5px 0 0 oklch(1 0 0 / 0.45) inset,
-      /* Secondary diffuse highlight just below the rim */
       0 2px 8px 0 oklch(1 0 0 / 0.12) inset,
-      /* Indigo ambient inner glow */
       0 0 32px 0 oklch(0.68 0.2 270 / 0.12) inset,
-      /* Bottom inner shadow — depth */
       0 -1.5px 0 0 oklch(0 0 0 / 0.5) inset,
-      /* Outer dark border */
       0 1px 0 0 oklch(0 0 0 / 0.5),
-      /* Drop shadows */
       0 8px 24px -6px oklch(0 0 0 / 0.5),
       0 2px 8px -2px oklch(0 0 0 / 0.3),
       0 20px 40px -16px oklch(0 0 0 / 0.35);
   }
 
-  /*
-   * Strong Liquid Glass — for modals, dropdowns, popovers.
-   * Higher opacity + stronger specular + deeper shadow.
-   */
+  /* Strong Liquid Glass — modals, dropdowns, popovers */
   .glass-strong {
-    @apply backdrop-blur-2xl bg-card/95 border border-border/80 rounded-2xl;
+    @apply backdrop-blur-2xl bg-card/95 border border-border/70 rounded-[1.5rem];
     position: relative;
     background-image: linear-gradient(
       135deg,
-      oklch(1 0 0 / 0.28) 0%,
+      oklch(1 0 0 / 0.30) 0%,
       oklch(1 0 0 / 0.08) 40%,
       oklch(1 0 0 / 0) 60%,
       oklch(1 0 0 / 0.04) 100%
     );
     box-shadow:
-      0 1px 1.5px 0 oklch(1 0 0 / 0.9) inset,
+      0 1.5px 1.5px 0 oklch(1 0 0 / 0.9) inset,
       0 0 32px 0 oklch(1 0 0 / 0.08) inset,
       0 -1.5px 1.5px 0 oklch(0 0 0 / 0.06) inset,
       0 1px 0 0 oklch(0 0 0 / 0.08),
@@ -299,58 +295,54 @@
   .dark .glass-strong {
     background-image: linear-gradient(
       135deg,
-      oklch(1 0 0 / 0.16) 0%,
-      oklch(1 0 0 / 0.05) 40%,
+      oklch(1 0 0 / 0.18) 0%,
+      oklch(1 0 0 / 0.06) 40%,
       oklch(1 0 0 / 0) 60%,
-      oklch(1 0 0 / 0.03) 100%
+      oklch(1 0 0 / 0.04) 100%
     );
     box-shadow:
-      0 1px 1.5px 0 oklch(1 0 0 / 0.18) inset,
-      0 0 36px 0 oklch(0.68 0.2 270 / 0.10) inset,
-      0 -1.5px 1.5px 0 oklch(0 0 0 / 0.4) inset,
+      0 1.5px 1.5px 0 oklch(1 0 0 / 0.30) inset,
+      0 0 40px 0 oklch(0.68 0.2 270 / 0.14) inset,
+      0 -1.5px 1.5px 0 oklch(0 0 0 / 0.45) inset,
       0 1px 0 0 oklch(0 0 0 / 0.5),
       0 20px 50px -12px oklch(0 0 0 / 0.7),
       0 4px 16px -4px oklch(0 0 0 / 0.4),
       0 32px 64px -20px oklch(0 0 0 / 0.5);
   }
 
-  /*
-   * Soft glass — for nested elements inside a glass parent.
-   * Lighter blur, more translucent, picks up parent's color.
-   */
+  /* Soft glass — nested elements, iOS Control Center tile style */
   .glass-soft {
-    @apply backdrop-blur-lg bg-card/50 border border-border/50 rounded-xl;
+    @apply backdrop-blur-lg bg-card/55 border border-border/45 rounded-[1rem];
     position: relative;
     background-image: linear-gradient(
       135deg,
-      oklch(1 0 0 / 0.12) 0%,
+      oklch(1 0 0 / 0.14) 0%,
       oklch(1 0 0 / 0) 60%
     );
     box-shadow:
       0 1px 0 0 oklch(1 0 0 / 0.5) inset,
-      0 0 12px 0 oklch(1 0 0 / 0.04) inset;
+      0 0 12px 0 oklch(1 0 0 / 0.04) inset,
+      0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
   .dark .glass-soft {
     background-image: linear-gradient(
       135deg,
-      oklch(1 0 0 / 0.08) 0%,
+      oklch(1 0 0 / 0.10) 0%,
       oklch(1 0 0 / 0) 60%
     );
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.08) inset,
-      0 0 12px 0 oklch(0.68 0.2 270 / 0.04) inset;
+      0 1px 0 0 oklch(1 0 0 / 0.12) inset,
+      0 0 14px 0 oklch(0.68 0.2 270 / 0.05) inset,
+      0 1px 2px 0 oklch(0 0 0 / 0.3);
   }
 
-  /*
-   * Liquid Glass input — focus state mimics iOS 18 text fields
-   * with a soft inner glow that intensifies on focus.
-   */
+  /* Liquid Glass input — iOS Control Center text field */
   .glass-input {
-    @apply backdrop-blur-md bg-input/70 border border-border/60 rounded-xl;
+    @apply backdrop-blur-md bg-input/70 border border-border/55 rounded-[0.875rem];
     position: relative;
     background-image: linear-gradient(
       135deg,
-      oklch(1 0 0 / 0.15) 0%,
+      oklch(1 0 0 / 0.16) 0%,
       oklch(1 0 0 / 0) 50%
     );
     box-shadow:
@@ -387,7 +379,7 @@
       0 0 24px 0 oklch(0.68 0.2 270 / 0.15);
   }
 
-  /* Gradient text — Indigo to Amber complementary gradient */
+  /* Gradient text — Indigo to Amber */
   .gradient-text {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg,
@@ -402,7 +394,7 @@
       oklch(0.82 0.15 75) 100%);
   }
 
-  /* Premium shadow — for floating elements */
+  /* Premium shadow — floating elements */
   .premium-shadow {
     box-shadow:
       0 1px 1px 0 oklch(1 0 0 / 0.7) inset,
@@ -415,20 +407,16 @@
   }
   .dark .premium-shadow {
     box-shadow:
-      0 1px 1px 0 oklch(1 0 0 / 0.12) inset,
-      0 0 28px 0 oklch(0.68 0.2 270 / 0.10) inset,
-      0 -1px 1px 0 oklch(0 0 0 / 0.35) inset,
+      0 1px 1px 0 oklch(1 0 0 / 0.14) inset,
+      0 0 32px 0 oklch(0.68 0.2 270 / 0.12) inset,
+      0 -1px 1px 0 oklch(0 0 0 / 0.4) inset,
       0 1px 0 0 oklch(0 0 0 / 0.5),
       0 16px 40px -8px oklch(0 0 0 / 0.6),
       0 4px 12px -4px oklch(0 0 0 / 0.35),
       0 32px 64px -20px oklch(0 0 0 / 0.4);
   }
 
-  /*
-   * Hover lift — iOS 18 "elevation" effect.
-   * On hover: lifts up, intensifies specular highlight,
-   * adds a soft indigo ambient glow beneath.
-   */
+  /* Hover lift — iOS 18 elevation with elastic spring */
   .hover-lift {
     @apply transition-all duration-300 ease-out;
   }
@@ -436,12 +424,10 @@
     transform: translateY(-3px);
     border-color: oklch(0.52 0.21 270 / 0.4);
     box-shadow:
-      /* Brighter specular on hover */
       0 1.5px 1.5px 0 oklch(1 0 0 / 0.95) inset,
       0 0 28px 0 oklch(1 0 0 / 0.10) inset,
       0 -1.5px 1.5px 0 oklch(0 0 0 / 0.05) inset,
       0 1px 0 0 oklch(0 0 0 / 0.08),
-      /* Indigo ambient glow */
       0 12px 32px -6px oklch(0.52 0.21 270 / 0.20),
       0 4px 12px -2px oklch(0.16 0.02 270 / 0.10),
       0 28px 56px -16px oklch(0.52 0.21 270 / 0.12);
@@ -449,16 +435,16 @@
   .dark .hover-lift:hover {
     border-color: oklch(0.68 0.2 270 / 0.5);
     box-shadow:
-      0 1.5px 1.5px 0 oklch(1 0 0 / 0.20) inset,
-      0 0 32px 0 oklch(0.68 0.2 270 / 0.12) inset,
+      0 1.5px 1.5px 0 oklch(1 0 0 / 0.22) inset,
+      0 0 36px 0 oklch(0.68 0.2 270 / 0.14) inset,
       0 -1.5px 1.5px 0 oklch(0 0 0 / 0.4) inset,
       0 1px 0 0 oklch(0 0 0 / 0.5),
-      0 12px 32px -6px oklch(0.68 0.2 270 / 0.28),
+      0 12px 32px -6px oklch(0.68 0.2 270 / 0.30),
       0 4px 12px -2px oklch(0 0 0 / 0.4),
       0 28px 56px -16px oklch(0.68 0.2 270 / 0.18);
   }
 
-  /* Ring glow — for focused/active states */
+  /* Ring glow — focused/active */
   .ring-glow {
     box-shadow: 0 0 0 4px oklch(0.52 0.21 270 / 0.20);
   }
@@ -466,17 +452,17 @@
     box-shadow: 0 0 0 4px oklch(0.68 0.2 270 / 0.25);
   }
 
-  /* iOS-style segmented control background */
+  /* iOS-style segmented control */
   .segmented {
-    @apply backdrop-blur-md bg-muted/70 border border-border/50 rounded-xl p-1;
+    @apply backdrop-blur-md bg-muted/70 border border-border/50 rounded-[1rem] p-1;
     box-shadow:
       0 1px 0 0 oklch(1 0 0 / 0.5) inset,
       0 -1px 0 0 oklch(0 0 0 / 0.04) inset;
   }
 
   /*
-   * Liquid Glass button — primary CTA style.
-   * Bright top edge, soft inner glow, deep drop shadow.
+   * Liquid Glass button — iOS Control Center CTA style.
+   * Vertical gradient + bright top edge + tactile depth.
    */
   .liquid-button {
     position: relative;
@@ -517,16 +503,65 @@
       0 0 0 0.5px oklch(0 0 0 / 0.15),
       0 2px 8px -1px oklch(0.52 0.21 270 / 0.4);
   }
+
+  /*
+   * iOS Control Center tile — for stat cards & feature tiles.
+   * Squircle shape, monochromatic opacity, subtle gradient.
+   */
+  .ios-tile {
+    @apply backdrop-blur-xl rounded-[1.25rem] border border-border/50;
+    position: relative;
+    background-image: linear-gradient(
+      135deg,
+      oklch(1 0 0 / 0.18) 0%,
+      oklch(1 0 0 / 0.02) 50%,
+      oklch(1 0 0 / 0.06) 100%
+    );
+    box-shadow:
+      0 1px 1px 0 oklch(1 0 0 / 0.7) inset,
+      0 0 16px 0 oklch(1 0 0 / 0.05) inset,
+      0 -1px 1px 0 oklch(0 0 0 / 0.04) inset,
+      0 1px 0 0 oklch(0 0 0 / 0.05),
+      0 6px 16px -4px oklch(0.16 0.02 270 / 0.10),
+      0 2px 6px -2px oklch(0.16 0.02 270 / 0.06);
+  }
+  .dark .ios-tile {
+    background-image: linear-gradient(
+      135deg,
+      oklch(1 0 0 / 0.14) 0%,
+      oklch(1 0 0 / 0.02) 50%,
+      oklch(1 0 0 / 0.04) 100%
+    );
+    box-shadow:
+      0 1px 1px 0 oklch(1 0 0 / 0.20) inset,
+      0 0 20px 0 oklch(0.68 0.2 270 / 0.08) inset,
+      0 -1px 1px 0 oklch(0 0 0 / 0.4) inset,
+      0 1px 0 0 oklch(0 0 0 / 0.4),
+      0 6px 16px -4px oklch(0 0 0 / 0.4),
+      0 2px 6px -2px oklch(0 0 0 / 0.25);
+  }
+
+  /* iOS-style hairline divider */
+  .hairline {
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      oklch(0.5 0.02 270 / 0.2) 20%,
+      oklch(0.5 0.02 270 / 0.2) 80%,
+      transparent
+    );
+    height: 1px;
+  }
 }
 
 /* ===================================================================
-   ANIMATIONS
+   ANIMATIONS — iOS-style springs and fluid motion
    =================================================================== */
 @keyframes shimmer {
   0% { background-position: -1000px 0; }
   100% { background-position: 1000px 0; }
 }
-/* Water-like indigo shimmer — flows like a liquid, not a harsh white flash */
+/* Water-like indigo shimmer */
 .shimmer {
   background: linear-gradient(90deg,
     oklch(0.52 0.21 270 / 0.05) 0%,
@@ -552,19 +587,24 @@
   animation: pulse-soft 2s ease-in-out infinite;
 }
 
+/* iOS spring entrance — elastic, like a Control Center tile expanding */
 @keyframes spring-in {
-  0% { opacity: 0; transform: scale(0.96) translateY(8px); }
-  60% { opacity: 1; transform: scale(1.01) translateY(0); }
+  0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+  55% { opacity: 1; transform: scale(1.015) translateY(0); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 .animate-spring-in {
-  animation: spring-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: spring-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+/* Stagger helper for grid items */
+.stagger-1 { animation-delay: 0.04s; }
+.stagger-2 { animation-delay: 0.08s; }
+.stagger-3 { animation-delay: 0.12s; }
+.stagger-4 { animation-delay: 0.16s; }
+.stagger-5 { animation-delay: 0.20s; }
+.stagger-6 { animation-delay: 0.24s; }
+
 /* Mobile safe area */
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-.safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
-}
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-top { padding-top: env(safe-area-inset-top, 0px); }
