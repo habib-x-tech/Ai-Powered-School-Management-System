@@ -72,11 +72,14 @@ export async function GET(req: NextRequest) {
   }
 
   // ---- Student personal attendance ----
-  if (studentId) {
+  // Auto-detect: if a student is calling without studentId, use their own.
+  if (studentId || user.role === "student") {
     let effectiveStudentId = studentId;
     if (user.role === "student") {
       const me = await db.student.findFirst({ where: { profileId: user.uid } });
-      if (!me || me.id !== studentId) return Response.json({ error: "Forbidden" }, { status: 403 });
+      if (!me) return Response.json({ error: "Student profile not found" }, { status: 404 });
+      // Students can only query their own attendance
+      if (studentId && me.id !== studentId) return Response.json({ error: "Forbidden" }, { status: 403 });
       effectiveStudentId = me.id;
     }
     const now = new Date();

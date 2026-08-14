@@ -16,14 +16,14 @@ import { StudentNotices } from "@/components/kam/modules/student-notices";
 import { ProfileView } from "@/components/kam/modules/profile";
 
 const NAV: NavItem[] = [
-  { key: "overview", label: "Overview", icon: LayoutDashboard },
+  { key: "overview", label: "Home", icon: LayoutDashboard },
   { key: "attendance", label: "Attendance", icon: CalendarCheck },
-  { key: "academics", label: "Academics", icon: GraduationCap },
   { key: "results", label: "Results", icon: Award },
   { key: "quizzes", label: "Quizzes", icon: BookOpen },
+  { key: "notices", label: "Notices", icon: Bell },
+  { key: "academics", label: "Academics", icon: GraduationCap },
   { key: "syllabus", label: "Syllabus", icon: BookMarked },
   { key: "schedule", label: "Schedule", icon: CalendarDays },
-  { key: "notices", label: "Notices", icon: Bell },
   { key: "profile", label: "Profile", icon: UserIcon },
 ];
 

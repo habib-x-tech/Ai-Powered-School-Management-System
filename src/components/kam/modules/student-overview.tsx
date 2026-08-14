@@ -43,10 +43,10 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
             </div>
           </div>
           {data.stats.attendanceWarning && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
+            <div className="mt-4 flex items-start gap-2.5 rounded-[0.75rem] bg-amber-500/10 border border-amber-500/20 p-3">
               <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
-              <p className="text-xs text-amber-600 dark:text-amber-400">
-                Your attendance is below the school threshold ({data.stats.attendancePct}%). Please attend classes regularly to avoid academic consequences.
+              <p className="text-xs text-amber-700 dark:text-amber-400">
+                Your attendance is <strong>{data.stats.attendancePct}%</strong> — below the 75% minimum. Please attend classes regularly.
               </p>
             </div>
           )}
@@ -55,10 +55,10 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="animate-spring-in stagger-1"><StatCard label="Attendance" value={`${data.stats.attendancePct}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.attendancePct >= 75 ? "success" : (data.stats.attendancePct === 0 ? "default" : "warning")} change={`${data.attendance.present}/${data.attendance.total} days present`} trend={data.stats.attendancePct >= 75 ? "up" : "neutral"} /></div>
-        <div className="animate-spring-in stagger-2"><StatCard label="Average Marks" value={`${data.stats.avgMarks}%`} icon={<GraduationCap className="h-4 w-4" />} accent="info" change="Across all exams" /></div>
-        <div className="animate-spring-in stagger-3"><StatCard label="Quiz Average" value={`${data.stats.avgQuiz}%`} icon={<BookOpen className="h-4 w-4" />} accent="default" change={`${data.stats.totalQuizzes} quizzes taken`} /></div>
-        <div className="animate-spring-in stagger-4"><StatCard label="Syllabus" value={`${data.stats.syllabusPct}%`} icon={<BookMarked className="h-4 w-4" />} accent={data.stats.syllabusPct >= 75 ? "success" : "default"} change="Overall completion" /></div>
+        <div className="animate-spring-in stagger-1"><StatCard label="Attendance" value={`${data.stats.attendancePct}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.attendancePct >= 75 ? "success" : (data.stats.attendancePct === 0 ? "default" : "warning")} change={`${data.attendance.present}/${data.attendance.total} days`} trend={data.stats.attendancePct >= 75 ? "up" : "neutral"} /></div>
+        <div className="animate-spring-in stagger-2"><StatCard label="Avg Marks" value={`${data.stats.avgMarks}%`} icon={<GraduationCap className="h-4 w-4" />} accent="info" change="All exams" /></div>
+        <div className="animate-spring-in stagger-3"><StatCard label="Quiz Avg" value={`${data.stats.avgQuiz}%`} icon={<BookOpen className="h-4 w-4" />} accent="default" change={`${data.stats.totalQuizzes} taken`} /></div>
+        <div className="animate-spring-in stagger-4"><StatCard label="Syllabus" value={`${data.stats.syllabusPct}%`} icon={<BookMarked className="h-4 w-4" />} accent={data.stats.syllabusPct >= 75 ? "success" : "default"} change="Completed" /></div>
       </div>
 
       {/* Main grid */}
