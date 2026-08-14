@@ -57,26 +57,32 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="animate-spring-in stagger-1"><StatCard label="Attendance" value={`${data.stats.attendancePct}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.attendancePct >= 75 ? "success" : (data.stats.attendancePct === 0 ? "default" : "warning")} change={`${data.attendance.present}/${data.attendance.total} days`} trend={data.stats.attendancePct >= 75 ? "up" : "neutral"} /></div>
         <div className="animate-spring-in stagger-2"><StatCard label="Avg Marks" value={`${data.stats.avgMarks}%`} icon={<GraduationCap className="h-4 w-4" />} accent="info" change="All exams" /></div>
-        <div className="animate-spring-in stagger-3"><StatCard label="Quiz Avg" value={`${data.stats.avgQuiz}%`} icon={<BookOpen className="h-4 w-4" />} accent="default" change={`${data.stats.totalQuizzes} taken`} /></div>
-        <div className="animate-spring-in stagger-4"><StatCard label="Syllabus" value={`${data.stats.syllabusPct}%`} icon={<BookMarked className="h-4 w-4" />} accent={data.stats.syllabusPct >= 75 ? "success" : "default"} change="Completed" /></div>
+        <div className="animate-spring-in stagger-3"><StatCard label="Quiz Avg" value={`${data.stats.avgQuiz}%`} icon={<BookOpen className="h-4 w-4" />} accent="violet" change={`${data.stats.totalQuizzes} taken`} /></div>
+        <div className="animate-spring-in stagger-4"><StatCard label="Syllabus" value={`${data.stats.syllabusPct}%`} icon={<BookMarked className="h-4 w-4" />} accent="warning" change="Completed" /></div>
       </div>
 
       {/* Main grid */}
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 space-y-4">
-          <GlassCard>
+          {/* Upcoming Quizzes — subtle lavender tint */}
+          <GlassCard className="bg-violet-50/40 dark:bg-violet-500/5">
             <SectionTitle title="Upcoming Quizzes" action={<button onClick={() => onNavigate("quizzes")} className="text-xs text-primary flex items-center gap-1">View all <ArrowRight className="h-3 w-3" /></button>} />
             {data.upcomingQuizzes.length === 0 ? (
               <EmptyState title="No upcoming quizzes" description="You're all caught up!" />
             ) : (
               <div className="space-y-2">
                 {data.upcomingQuizzes.slice(0, 4).map(q => (
-                  <div key={q.id} className="flex items-center justify-between glass-soft rounded-xl p-3 hover-lift">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium truncate">{q.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {q.subjectName ?? "General"} • {q.questions} questions • {q.duration} min
-                      </p>
+                  <div key={q.id} className="flex items-center justify-between bg-violet-50/60 dark:bg-violet-500/8 border border-violet-200/40 dark:border-violet-500/10 rounded-xl p-3 hover-lift">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 rounded-lg bg-violet-500/15 p-2 text-violet-600 dark:text-violet-400">
+                        <BookOpen className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">{q.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {q.subjectName ?? "General"} • {q.questions} questions • {q.duration} min
+                        </p>
+                      </div>
                     </div>
                     <div className="text-right shrink-0 ml-3">
                       {q.attempted ? (
@@ -96,17 +102,23 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
             )}
           </GlassCard>
 
-          <GlassCard>
+          {/* Recent Results — subtle blue/green tint */}
+          <GlassCard className="bg-sky-50/40 dark:bg-sky-500/5">
             <SectionTitle title="Recent Results" action={<button onClick={() => onNavigate("results")} className="text-xs text-primary flex items-center gap-1">View all <ArrowRight className="h-3 w-3" /></button>} />
             {data.recentResults.length === 0 ? (
               <EmptyState title="No results yet" />
             ) : (
               <div className="space-y-2">
                 {data.recentResults.map(r => (
-                  <div key={r.id} className="flex items-center justify-between glass-soft rounded-xl p-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium truncate">{r.examName}</p>
-                      <p className="text-xs text-muted-foreground capitalize">{r.examType.replace("-", " ")}</p>
+                  <div key={r.id} className="flex items-center justify-between bg-sky-50/60 dark:bg-sky-500/8 border border-sky-200/40 dark:border-sky-500/10 rounded-xl p-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="shrink-0 rounded-lg bg-emerald-500/15 p-2 text-emerald-600 dark:text-emerald-400">
+                        <GraduationCap className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">{r.examName}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{r.examType.replace("-", " ")}</p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
@@ -123,37 +135,51 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
         </div>
 
         <div className="space-y-4">
+          {/* Today's Schedule — mixed pastel period indicators */}
           <GlassCard>
             <SectionTitle title="Today's Schedule" action={<button onClick={() => onNavigate("schedule")} className="text-xs text-primary">Full</button>} />
             {data.todayTimetable.length === 0 ? (
               <EmptyState title="No classes today" icon={<Calendar className="h-5 w-5" />} />
             ) : (
               <div className="space-y-2">
-                {data.todayTimetable.map(t => (
-                  <div key={t.period} className="flex items-start gap-3 glass-soft rounded-xl p-3">
-                    <div className="rounded-lg bg-primary/15 text-primary p-1.5 text-[10px] font-mono">
-                      P{t.period}
+                {data.todayTimetable.map((t, i) => {
+                  // Cycle through soft pastel colors for period indicators
+                  const periodColors = [
+                    "bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400",
+                    "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                    "bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                    "bg-violet-100 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400",
+                    "bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400",
+                    "bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
+                  ];
+                  const periodColor = periodColors[i % periodColors.length];
+                  return (
+                    <div key={t.period} className="flex items-start gap-3 glass-soft rounded-xl p-3">
+                      <div className={`rounded-lg p-1.5 text-[10px] font-mono font-semibold ${periodColor}`}>
+                        P{t.period}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{t.subjectName ?? "—"}</p>
+                        <p className="text-[11px] text-muted-foreground">{t.teacherName ?? "—"} • {t.startTime} – {t.endTime}{t.room ? ` • ${t.room}` : ""}</p>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{t.subjectName ?? "—"}</p>
-                      <p className="text-[11px] text-muted-foreground">{t.teacherName ?? "—"} • {t.startTime} – {t.endTime}{t.room ? ` • ${t.room}` : ""}</p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </GlassCard>
 
-          <GlassCard>
+          {/* Notices — soft cream/yellow tint */}
+          <GlassCard className="bg-amber-50/40 dark:bg-amber-500/5">
             <SectionTitle title="Notices" action={<button onClick={() => onNavigate("notices")} className="text-xs text-primary">All</button>} />
             {data.notices.length === 0 ? (
               <EmptyState title="No notices" />
             ) : (
               <div className="space-y-2">
                 {data.notices.map(n => (
-                  <div key={n.id} className="glass-soft rounded-xl p-3">
+                  <div key={n.id} className="bg-amber-50/60 dark:bg-amber-500/8 border border-amber-200/40 dark:border-amber-500/10 rounded-xl p-3">
                     <div className="flex items-start gap-2">
-                      {n.pinned && <Bell className="h-3 w-3 text-primary mt-1 shrink-0" />}
+                      {n.pinned && <Bell className="h-3 w-3 text-amber-600 dark:text-amber-400 mt-1 shrink-0" />}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate">{n.title}</p>
                         <p className="text-[10px] text-muted-foreground capitalize">{n.category} • {new Date(n.publishDate).toLocaleDateString()}</p>

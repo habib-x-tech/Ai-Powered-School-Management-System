@@ -20,54 +20,61 @@ interface StatCardProps {
   icon?: ReactNode;
   change?: string;
   trend?: "up" | "down" | "neutral";
-  accent?: "default" | "success" | "warning" | "danger" | "info";
+  accent?: "default" | "success" | "warning" | "danger" | "info" | "violet";
 }
 
 export function StatCard({ label, value, icon, change, trend = "neutral", accent = "default" }: StatCardProps) {
-  // Calm, premium palette — extremely light pastel tints only.
-  // Most cards stay white/default. Only attendance/marks/quizzes get subtle tints.
-  // Icon containers use soft tinted backgrounds (NOT solid saturated colors).
+  // Soft pastel system — visible but low-saturation tints.
+  // Backgrounds use full pastel (emerald-50, sky-50, etc.) — NOT /50 opacity.
+  // Icon containers use medium-saturated colors with white icons.
   const accentStyles = {
-    // Default — white card, primary blue icon tint
+    // Default — white card, primary blue icon
     default: {
       bg: "bg-card",
       border: "border-border/40",
-      iconBg: "bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary",
-      glow: "bg-primary/5",
+      iconBg: "bg-primary text-white",
+      glow: "bg-primary/8",
     },
-    // Success (attendance) — very subtle mint tint
+    // Success (attendance) — light mint/green
     success: {
-      bg: "bg-emerald-50/50 dark:bg-emerald-500/5",
-      border: "border-emerald-200/40 dark:border-emerald-500/10",
-      iconBg: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-      glow: "bg-emerald-400/5",
+      bg: "bg-emerald-50 dark:bg-emerald-500/10",
+      border: "border-emerald-200/50 dark:border-emerald-500/15",
+      iconBg: "bg-emerald-500 text-white",
+      glow: "bg-emerald-300/20",
     },
-    // Warning (alerts) — very subtle warm cream tint
+    // Warning (alerts) — warm cream/yellow
     warning: {
-      bg: "bg-amber-50/50 dark:bg-amber-500/5",
-      border: "border-amber-200/40 dark:border-amber-500/10",
-      iconBg: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-      glow: "bg-amber-400/5",
+      bg: "bg-amber-50 dark:bg-amber-500/10",
+      border: "border-amber-200/50 dark:border-amber-500/15",
+      iconBg: "bg-amber-500 text-white",
+      glow: "bg-amber-300/20",
     },
-    // Danger — very subtle rose tint (only for critical states)
+    // Danger — soft rose (only for critical states)
     danger: {
-      bg: "bg-rose-50/50 dark:bg-rose-500/5",
-      border: "border-rose-200/40 dark:border-rose-500/10",
-      iconBg: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
-      glow: "bg-rose-400/5",
+      bg: "bg-rose-50 dark:bg-rose-500/10",
+      border: "border-rose-200/50 dark:border-rose-500/15",
+      iconBg: "bg-rose-500 text-white",
+      glow: "bg-rose-300/20",
     },
-    // Info (marks) — very subtle sky-blue tint
+    // Info (marks) — light sky blue
     info: {
-      bg: "bg-sky-50/50 dark:bg-sky-500/5",
-      border: "border-sky-200/40 dark:border-sky-500/10",
-      iconBg: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
-      glow: "bg-sky-400/5",
+      bg: "bg-sky-50 dark:bg-sky-500/10",
+      border: "border-sky-200/50 dark:border-sky-500/15",
+      iconBg: "bg-sky-500 text-white",
+      glow: "bg-sky-300/20",
+    },
+    // Violet (quizzes) — light lavender
+    violet: {
+      bg: "bg-violet-50 dark:bg-violet-500/10",
+      border: "border-violet-200/50 dark:border-violet-500/15",
+      iconBg: "bg-violet-500 text-white",
+      glow: "bg-violet-300/20",
     },
   }[accent];
 
   return (
     <div className={`relative overflow-hidden rounded-[1rem] border ${accentStyles.border} ${accentStyles.bg} p-5 hover-lift`}>
-      {/* Very subtle decorative glow — desktop only, extremely faint */}
+      {/* Subtle decorative glow — desktop only */}
       <div className={`hidden lg:block absolute -top-10 -right-10 h-28 w-28 rounded-full blur-2xl pointer-events-none ${accentStyles.glow}`} aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -80,7 +87,7 @@ export function StatCard({ label, value, icon, change, trend = "neutral", accent
           )}
         </div>
         {icon && (
-          <div className={`shrink-0 rounded-[0.75rem] p-2.5 ${accentStyles.iconBg}`}>
+          <div className={`shrink-0 rounded-[0.75rem] p-2.5 shadow-sm ${accentStyles.iconBg}`}>
             {icon}
           </div>
         )}
@@ -181,27 +188,27 @@ export function SectionTitle({ title, action, accent = "primary" }: { title: str
 
 // ---------- Badge helpers ----------
 export function StatusBadge({ status }: { status: string }) {
-  // Muted, calm palette — soft pastel backgrounds with colored text
-  // NOT saturated solid colors. Keeps the premium, professional aesthetic.
+  // Soft pastel badges — visible but not harsh.
+  // Uses /15 opacity backgrounds with colored text — clearly readable.
   const map: Record<string, string> = {
-    present: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-    absent: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
-    late: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-    excused: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20",
+    present: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    absent: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25",
+    late: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25",
+    excused: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25",
     "not-marked": "bg-muted text-muted-foreground border-border/40",
-    published: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    published: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
     draft: "bg-muted text-muted-foreground border-border/40",
-    archived: "bg-zinc-500/10 text-zinc-700 dark:text-zinc-400 border-zinc-500/20",
-    pending: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-    evaluated: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-    "in-review": "bg-primary/10 text-primary border-primary/20",
-    pass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-    fail: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
-    active: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-    suspended: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
+    archived: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 border-zinc-500/25",
+    pending: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25",
+    evaluated: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    "in-review": "bg-primary/15 text-primary border-primary/25",
+    pass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    fail: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25",
+    active: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    suspended: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25",
   };
   const cls = map[status] || "bg-muted text-muted-foreground border-border/40";
-  return <span className={cn("inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-medium capitalize", cls)}>{status.replace("-", " ")}</span>;
+  return <span className={cn("inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-semibold capitalize", cls)}>{status.replace("-", " ")}</span>;
 }
 
 // ---------- KAM logo mark ----------
