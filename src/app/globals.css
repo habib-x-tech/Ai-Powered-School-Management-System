@@ -44,40 +44,59 @@
 }
 
 /* ===================================================================
-   LIGHT MODE
+   LIGHT MODE — Colorful & premium with vibrant accents
    =================================================================== */
 :root {
   --radius: 1rem;
-  --background: oklch(0.985 0.003 90);
-  --foreground: oklch(0.16 0.02 260);
-  --card: oklch(1 0 0 / 92%);
-  --card-foreground: oklch(0.16 0.02 260);
-  --popover: oklch(1 0 0 / 98%);
-  --popover-foreground: oklch(0.16 0.02 260);
+  /* Background — very soft warm white with subtle tint */
+  --background: oklch(0.98 0.004 270);
+  --foreground: oklch(0.15 0.02 260);
+
+  /* Cards — solid white for maximum pop against tinted background */
+  --card: oklch(1 0 0 / 95%);
+  --card-foreground: oklch(0.15 0.02 260);
+  --popover: oklch(1 0 0 / 100%);
+  --popover-foreground: oklch(0.15 0.02 260);
+
+  /* Primary — vibrant Indigo (#4F46E5) */
   --primary: oklch(0.52 0.21 270);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.008 270);
+
+  /* Secondary — soft indigo tint */
+  --secondary: oklch(0.95 0.012 270);
   --secondary-foreground: oklch(0.25 0.03 270);
-  --muted: oklch(0.94 0.006 270);
-  --muted-foreground: oklch(0.42 0.015 270);
-  --accent: oklch(0.62 0.18 290 / 50%);
+
+  /* Muted — readable gray */
+  --muted: oklch(0.95 0.006 270);
+  --muted-foreground: oklch(0.45 0.015 270);
+
+  /* Accent — vibrant purple */
+  --accent: oklch(0.62 0.20 290);
   --accent-foreground: oklch(0.99 0 0);
+
+  /* Destructive — vivid red */
   --destructive: oklch(0.58 0.24 25);
-  --border: oklch(0.86 0.008 270 / 70%);
-  --input: oklch(0.94 0.006 270 / 80%);
+
+  /* Borders — slightly stronger for definition */
+  --border: oklch(0.88 0.008 270 / 80%);
+  --input: oklch(0.95 0.006 270 / 80%);
   --ring: oklch(0.52 0.21 270);
-  --chart-1: oklch(0.52 0.21 270);
-  --chart-2: oklch(0.62 0.2 165);
-  --chart-3: oklch(0.72 0.19 65);
-  --chart-4: oklch(0.58 0.22 350);
-  --chart-5: oklch(0.65 0.18 145);
-  --sidebar: oklch(0.99 0.002 270 / 95%);
-  --sidebar-foreground: oklch(0.16 0.02 260);
+
+  /* Chart palette — vibrant jewel tones */
+  --chart-1: oklch(0.52 0.21 270);   /* Indigo */
+  --chart-2: oklch(0.60 0.20 165);   /* Emerald */
+  --chart-3: oklch(0.70 0.20 65);    /* Amber */
+  --chart-4: oklch(0.58 0.22 350);   /* Rose */
+  --chart-5: oklch(0.55 0.18 200);   /* Sky */
+
+  /* Sidebar — soft frosted with tint */
+  --sidebar: oklch(0.99 0.003 270 / 97%);
+  --sidebar-foreground: oklch(0.15 0.02 260);
   --sidebar-primary: oklch(0.52 0.21 270);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.93 0.012 270);
+  --sidebar-accent: oklch(0.93 0.015 270);
   --sidebar-accent-foreground: oklch(0.25 0.03 270);
-  --sidebar-border: oklch(0.86 0.008 270 / 70%);
+  --sidebar-border: oklch(0.88 0.008 270 / 70%);
   --sidebar-ring: oklch(0.52 0.21 270);
 }
 
@@ -150,11 +169,12 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    /* Single subtle gradient — NOT multiple blobs (performance) */
-    background-image: linear-gradient(135deg,
-      oklch(0.52 0.21 270 / 0.05) 0%,
-      transparent 50%,
-      oklch(0.78 0.16 75 / 0.04) 100%);
+    /* Colorful ambient gradient — indigo + amber + rose for premium feel */
+    background-image:
+      radial-gradient(at 0% 0%, oklch(0.52 0.21 270 / 0.10) 0px, transparent 45%),
+      radial-gradient(at 100% 0%, oklch(0.62 0.20 290 / 0.08) 0px, transparent 45%),
+      radial-gradient(at 100% 100%, oklch(0.70 0.20 65 / 0.07) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, oklch(0.60 0.20 165 / 0.06) 0px, transparent 50%);
     background-attachment: fixed;
   }
   .dark body {

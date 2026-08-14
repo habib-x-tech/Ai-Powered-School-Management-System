@@ -68,14 +68,14 @@ export function AdminOverview({ onNavigate }: { onNavigate: (k: string) => void 
             <AreaChart data={trendData}>
               <defs>
                 <linearGradient id="attGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4F46E5" stopOpacity={0.5} />
-                  <stop offset="100%" stopColor="#4F46E5" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#6366F1" stopOpacity={0.6} />
+                  <stop offset="100%" stopColor="#6366F1" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.5 0.01 270 / 0.25)" vertical={false} />
-              <XAxis dataKey="date" stroke="oklch(0.65 0.01 270)" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis stroke="oklch(0.65 0.01 270)" fontSize={11} tickLine={false} axisLine={false} unit="%" />
-              <Tooltip contentStyle={{ background: "oklch(0.12 0.01 270)", border: "1px solid oklch(1 0 0 / 0.15)", borderRadius: "12px", fontSize: "12px", color: "#fff" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.5 0.01 270 / 0.2)" vertical={false} />
+              <XAxis dataKey="date" stroke="oklch(0.45 0.01 270)" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="oklch(0.45 0.01 270)" fontSize={11} tickLine={false} axisLine={false} unit="%" />
+              <Tooltip contentStyle={{ background: "#fff", border: "1px solid oklch(0.86 0.008 270)", borderRadius: "12px", fontSize: "12px", color: "#111", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }} />
               <Area type="monotone" dataKey="attendance" stroke="#4F46E5" strokeWidth={2.5} fill="url(#attGrad)" />
             </AreaChart>
           </ResponsiveContainer>
@@ -85,10 +85,10 @@ export function AdminOverview({ onNavigate }: { onNavigate: (k: string) => void 
           <SectionTitle title="Class Performance" action={<button onClick={() => onNavigate("reports")} className="text-xs text-primary">All</button>} />
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data.classPerformance} layout="vertical" margin={{ left: 0, right: 12 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.5 0.01 270 / 0.25)" horizontal={false} />
-              <XAxis type="number" stroke="oklch(0.65 0.01 270)" fontSize={11} tickLine={false} axisLine={false} unit="%" />
-              <YAxis type="category" dataKey="name" stroke="oklch(0.65 0.01 270)" fontSize={11} tickLine={false} axisLine={false} width={28} />
-              <Tooltip contentStyle={{ background: "oklch(0.12 0.01 270)", border: "1px solid oklch(1 0 0 / 0.15)", borderRadius: "12px", fontSize: "12px", color: "#fff" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.5 0.01 270 / 0.2)" horizontal={false} />
+              <XAxis type="number" stroke="oklch(0.45 0.01 270)" fontSize={11} tickLine={false} axisLine={false} unit="%" />
+              <YAxis type="category" dataKey="name" stroke="oklch(0.45 0.01 270)" fontSize={11} tickLine={false} axisLine={false} width={28} />
+              <Tooltip contentStyle={{ background: "#fff", border: "1px solid oklch(0.86 0.008 270)", borderRadius: "12px", fontSize: "12px", color: "#111", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }} />
               <Bar dataKey="avg" fill="#F59E0B" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>

@@ -13,8 +13,7 @@ export function GlassCard({ className, children, ...props }: React.HTMLAttribute
 }
 
 // ---------- Stat Card ----------
-// iOS Control Center-inspired tile: monochromatic opacity layering,
-// squircle shape, subtle ambient color pickup, tabular numerals.
+// Colorful premium tiles with soft tinted backgrounds and vibrant icon containers.
 interface StatCardProps {
   label: string;
   value: string | number;
@@ -25,30 +24,61 @@ interface StatCardProps {
 }
 
 export function StatCard({ label, value, icon, change, trend = "neutral", accent = "default" }: StatCardProps) {
-  // Refined accent palette — indigo default, semantic colors only where meaningful
+  // Vibrant accent palette — each accent has a soft background tint + saturated icon container
   const accentStyles = {
-    default: { tile: "from-indigo-500/12 to-indigo-500/4", icon: "text-indigo-600 dark:text-indigo-400", glow: "bg-indigo-500/15" },
-    success: { tile: "from-emerald-500/12 to-emerald-500/4", icon: "text-emerald-600 dark:text-emerald-400", glow: "bg-emerald-500/15" },
-    warning: { tile: "from-amber-500/12 to-amber-500/4", icon: "text-amber-600 dark:text-amber-400", glow: "bg-amber-500/15" },
-    danger: { tile: "from-rose-500/12 to-rose-500/4", icon: "text-rose-600 dark:text-rose-400", glow: "bg-rose-500/15" },
-    info: { tile: "from-teal-500/12 to-teal-500/4", icon: "text-teal-600 dark:text-teal-400", glow: "bg-teal-500/15" },
+    default: {
+      bg: "bg-indigo-50 dark:bg-indigo-500/10",
+      border: "border-indigo-200/60 dark:border-indigo-500/20",
+      iconBg: "bg-indigo-500 text-white",
+      glow: "bg-indigo-400/30",
+      trend: "text-indigo-600 dark:text-indigo-400",
+    },
+    success: {
+      bg: "bg-emerald-50 dark:bg-emerald-500/10",
+      border: "border-emerald-200/60 dark:border-emerald-500/20",
+      iconBg: "bg-emerald-500 text-white",
+      glow: "bg-emerald-400/30",
+      trend: "text-emerald-600 dark:text-emerald-400",
+    },
+    warning: {
+      bg: "bg-amber-50 dark:bg-amber-500/10",
+      border: "border-amber-200/60 dark:border-amber-500/20",
+      iconBg: "bg-amber-500 text-white",
+      glow: "bg-amber-400/30",
+      trend: "text-amber-600 dark:text-amber-400",
+    },
+    danger: {
+      bg: "bg-rose-50 dark:bg-rose-500/10",
+      border: "border-rose-200/60 dark:border-rose-500/20",
+      iconBg: "bg-rose-500 text-white",
+      glow: "bg-rose-400/30",
+      trend: "text-rose-600 dark:text-rose-400",
+    },
+    info: {
+      bg: "bg-sky-50 dark:bg-sky-500/10",
+      border: "border-sky-200/60 dark:border-sky-500/20",
+      iconBg: "bg-sky-500 text-white",
+      glow: "bg-sky-400/30",
+      trend: "text-sky-600 dark:text-sky-400",
+    },
   }[accent];
 
   return (
-    <div className={`ios-tile hover-lift p-5 bg-gradient-to-br ${accentStyles.tile}`}>
+    <div className={`relative overflow-hidden rounded-[1rem] border ${accentStyles.border} ${accentStyles.bg} p-5 hover-lift`}>
+      {/* Decorative glow — desktop only */}
       <div className={`hidden lg:block absolute -top-10 -right-10 h-28 w-28 rounded-full blur-2xl pointer-events-none ${accentStyles.glow}`} aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[10px] uppercase tracking-[0.08em] text-muted-foreground font-semibold truncate">{label}</p>
           <p className="mt-2 text-[2rem] leading-none font-bold tracking-tight text-foreground tabular-nums">{value}</p>
           {change && (
-            <p className={`mt-2 text-[11px] font-medium tabular-nums ${trend === "up" ? "text-emerald-500" : trend === "down" ? "text-rose-500" : "text-muted-foreground"}`}>
+            <p className={`mt-2 text-[11px] font-semibold tabular-nums ${trend === "up" ? "text-emerald-600 dark:text-emerald-400" : trend === "down" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"}`}>
               {trend === "up" ? "▲" : trend === "down" ? "▼" : "•"} {change}
             </p>
           )}
         </div>
         {icon && (
-          <div className={`shrink-0 rounded-[0.875rem] bg-gradient-to-br from-white/40 to-white/5 dark:from-white/10 dark:to-white/0 p-2.5 ${accentStyles.icon}`}>
+          <div className={`shrink-0 rounded-[0.75rem] p-2.5 shadow-sm ${accentStyles.iconBg}`}>
             {icon}
           </div>
         )}
@@ -136,25 +166,25 @@ export function SectionTitle({ title, action }: { title: string; action?: ReactN
 
 // ---------- Badge helpers ----------
 export function StatusBadge({ status }: { status: string }) {
-  // Refined palette — strong contrast, semantic colors
+  // Saturated, colorful badges — strong contrast and visual pop
   const map: Record<string, string> = {
-    present: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-    absent: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
-    late: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-    excused: "bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30",
-    "not-marked": "bg-muted/60 text-muted-foreground border-border/60",
-    published: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-    draft: "bg-muted/60 text-muted-foreground border-border/60",
-    archived: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 border-zinc-500/30",
-    pending: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-    evaluated: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-    "in-review": "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
-    pass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-    fail: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
-    active: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-    suspended: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+    present: "bg-emerald-500 text-white border-emerald-600/30",
+    absent: "bg-rose-500 text-white border-rose-600/30",
+    late: "bg-amber-500 text-white border-amber-600/30",
+    excused: "bg-sky-500 text-white border-sky-600/30",
+    "not-marked": "bg-muted text-muted-foreground border-border/60",
+    published: "bg-emerald-500 text-white border-emerald-600/30",
+    draft: "bg-muted text-muted-foreground border-border/60",
+    archived: "bg-zinc-500 text-white border-zinc-600/30",
+    pending: "bg-amber-500 text-white border-amber-600/30",
+    evaluated: "bg-emerald-500 text-white border-emerald-600/30",
+    "in-review": "bg-indigo-500 text-white border-indigo-600/30",
+    pass: "bg-emerald-500 text-white border-emerald-600/30",
+    fail: "bg-rose-500 text-white border-rose-600/30",
+    active: "bg-emerald-500 text-white border-emerald-600/30",
+    suspended: "bg-rose-500 text-white border-rose-600/30",
   };
-  const cls = map[status] || "bg-muted/60 text-muted-foreground border-border/60";
+  const cls = map[status] || "bg-muted text-muted-foreground border-border/60";
   return <span className={cn("inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-semibold capitalize", cls)}>{status.replace("-", " ")}</span>;
 }
 
