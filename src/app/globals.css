@@ -44,31 +44,31 @@
 }
 
 /* ===================================================================
-   LIGHT MODE — Colorful & premium with vibrant accents
+   LIGHT MODE — Premium soft UI, cool gray bg, white floating cards
    =================================================================== */
 :root {
   --radius: 1rem;
-  /* Background — very soft warm white with subtle tint */
-  --background: oklch(0.98 0.004 270);
-  --foreground: oklch(0.15 0.02 260);
+  /* Background — cool-toned light gray (NOT white) for card pop */
+  --background: oklch(0.96 0.005 260);
+  --foreground: oklch(0.15 0.015 260);
 
-  /* Cards — solid white for maximum pop against tinted background */
-  --card: oklch(1 0 0 / 95%);
-  --card-foreground: oklch(0.15 0.02 260);
+  /* Cards — pure white with multi-layer shadow (no harsh borders) */
+  --card: oklch(1 0 0 / 100%);
+  --card-foreground: oklch(0.15 0.015 260);
   --popover: oklch(1 0 0 / 100%);
-  --popover-foreground: oklch(0.15 0.02 260);
+  --popover-foreground: oklch(0.15 0.015 260);
 
-  /* Primary — vibrant Indigo (#4F46E5) */
-  --primary: oklch(0.52 0.21 270);
+  /* Primary — vibrant Indigo */
+  --primary: oklch(0.52 0.21 265);
   --primary-foreground: oklch(0.99 0 0);
 
   /* Secondary — soft indigo tint */
-  --secondary: oklch(0.95 0.012 270);
-  --secondary-foreground: oklch(0.25 0.03 270);
+  --secondary: oklch(0.95 0.01 265);
+  --secondary-foreground: oklch(0.20 0.02 265);
 
-  /* Muted — readable gray */
-  --muted: oklch(0.95 0.006 270);
-  --muted-foreground: oklch(0.45 0.015 270);
+  /* Muted — medium gray for secondary text */
+  --muted: oklch(0.94 0.006 265);
+  --muted-foreground: oklch(0.45 0.012 260);
 
   /* Accent — vibrant purple */
   --accent: oklch(0.62 0.20 290);
@@ -77,27 +77,27 @@
   /* Destructive — vivid red */
   --destructive: oklch(0.58 0.24 25);
 
-  /* Borders — slightly stronger for definition */
-  --border: oklch(0.88 0.008 270 / 80%);
-  --input: oklch(0.95 0.006 270 / 80%);
-  --ring: oklch(0.52 0.21 270);
+  /* Borders — very subtle (cards rely on shadows not borders) */
+  --border: oklch(0.90 0.005 265 / 60%);
+  --input: oklch(0.95 0.006 265 / 80%);
+  --ring: oklch(0.52 0.21 265);
 
   /* Chart palette — vibrant jewel tones */
-  --chart-1: oklch(0.52 0.21 270);   /* Indigo */
+  --chart-1: oklch(0.52 0.21 265);   /* Indigo */
   --chart-2: oklch(0.60 0.20 165);   /* Emerald */
   --chart-3: oklch(0.70 0.20 65);    /* Amber */
   --chart-4: oklch(0.58 0.22 350);   /* Rose */
-  --chart-5: oklch(0.55 0.18 200);   /* Sky */
+  --chart-5: oklch(0.55 0.18 220);   /* Sky */
 
-  /* Sidebar — soft frosted with tint */
-  --sidebar: oklch(0.99 0.003 270 / 97%);
-  --sidebar-foreground: oklch(0.15 0.02 260);
-  --sidebar-primary: oklch(0.52 0.21 270);
+  /* Sidebar — slightly tinted white */
+  --sidebar: oklch(0.98 0.004 265 / 100%);
+  --sidebar-foreground: oklch(0.15 0.015 260);
+  --sidebar-primary: oklch(0.52 0.21 265);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.93 0.015 270);
-  --sidebar-accent-foreground: oklch(0.25 0.03 270);
-  --sidebar-border: oklch(0.88 0.008 270 / 70%);
-  --sidebar-ring: oklch(0.52 0.21 270);
+  --sidebar-accent: oklch(0.93 0.012 265);
+  --sidebar-accent-foreground: oklch(0.20 0.02 265);
+  --sidebar-border: oklch(0.90 0.005 265 / 50%);
+  --sidebar-ring: oklch(0.52 0.21 265);
 }
 
 /* ===================================================================
@@ -170,12 +170,10 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    /* Colorful ambient gradient — indigo + amber + rose for premium feel */
+    /* Smooth subtle gradient — very faint, just for depth */
     background-image:
-      radial-gradient(at 0% 0%, oklch(0.52 0.21 270 / 0.10) 0px, transparent 45%),
-      radial-gradient(at 100% 0%, oklch(0.62 0.20 290 / 0.08) 0px, transparent 45%),
-      radial-gradient(at 100% 100%, oklch(0.70 0.20 65 / 0.07) 0px, transparent 50%),
-      radial-gradient(at 0% 100%, oklch(0.60 0.20 165 / 0.06) 0px, transparent 50%);
+      radial-gradient(at 0% 0%, oklch(0.52 0.21 265 / 0.04) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, oklch(0.62 0.20 290 / 0.03) 0px, transparent 50%);
     background-attachment: fixed;
   }
   .dark body {
@@ -218,64 +216,67 @@
    - Solid fallback colors on mobile
    =================================================================== */
 @layer components {
-  /* Standard glass card — mobile uses solid color, desktop adds blur */
+  /* Standard glass card — multi-layer soft shadow for floating effect */
   .glass {
-    @apply bg-card border border-border/60 rounded-[1rem];
+    @apply bg-card border border-border/40 rounded-[1rem];
     box-shadow:
-      0 1px 2px 0 oklch(0.16 0.02 270 / 0.06),
-      0 1px 0 0 oklch(1 0 0 / 0.5) inset;
+      0 1px 2px 0 oklch(0.15 0.01 260 / 0.04),
+      0 4px 8px -2px oklch(0.15 0.01 260 / 0.06),
+      0 8px 20px -4px oklch(0.15 0.01 260 / 0.05);
     position: relative;
   }
   .dark .glass {
     box-shadow:
-      0 1px 3px 0 oklch(0 0 0 / 0.25),
-      0 1px 0 0 oklch(1 0 0 / 0.08) inset;
+      0 1px 3px 0 oklch(0 0 0 / 0.20),
+      0 4px 10px -2px oklch(0 0 0 / 0.15);
   }
-  /* Desktop only: add backdrop-blur and smooth depth */
+  /* Desktop only: add backdrop-blur and enhanced depth */
   @media (min-width: 1024px) {
     .glass {
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      background-color: oklch(1 0 0 / 75%);
       box-shadow:
-        0 1px 0 0 oklch(1 0 0 / 0.7) inset,
-        0 4px 12px -2px oklch(0.16 0.02 270 / 0.10),
-        0 1px 2px 0 oklch(0.16 0.02 270 / 0.06);
+        0 1px 0 0 oklch(1 0 0 / 0.6) inset,
+        0 1px 3px 0 oklch(0.15 0.01 260 / 0.05),
+        0 4px 10px -2px oklch(0.15 0.01 260 / 0.08),
+        0 12px 28px -6px oklch(0.15 0.01 260 / 0.06);
     }
     .dark .glass {
-      background-color: oklch(0.19 0.016 255 / 92%);
       box-shadow:
-        0 1px 0 0 oklch(1 0 0 / 0.10) inset,
-        0 4px 16px -2px oklch(0 0 0 / 0.35),
-        0 1px 3px 0 oklch(0 0 0 / 0.25);
+        0 1px 0 0 oklch(1 0 0 / 0.08) inset,
+        0 1px 3px 0 oklch(0 0 0 / 0.25),
+        0 4px 12px -2px oklch(0 0 0 / 0.30),
+        0 12px 28px -6px oklch(0 0 0 / 0.20);
     }
   }
 
-  /* Strong glass — modals, dropdowns (blur always on for readability) */
+  /* Strong glass — modals, dropdowns (multi-layer shadow) */
   .glass-strong {
-    @apply bg-card/95 border border-border/70 rounded-[1.25rem];
+    @apply bg-card/98 border border-border/50 rounded-[1.25rem];
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.6) inset,
-      0 8px 24px -4px oklch(0.16 0.02 270 / 0.16),
-      0 2px 6px -2px oklch(0.16 0.02 270 / 0.08);
+      0 1px 0 0 oklch(1 0 0 / 0.5) inset,
+      0 2px 6px -1px oklch(0.15 0.01 260 / 0.08),
+      0 8px 20px -4px oklch(0.15 0.01 260 / 0.10),
+      0 16px 40px -8px oklch(0.15 0.01 260 / 0.08);
   }
   .dark .glass-strong {
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.10) inset,
-      0 8px 24px -4px oklch(0 0 0 / 0.4),
-      0 2px 8px -2px oklch(0 0 0 / 0.25);
+      0 1px 0 0 oklch(1 0 0 / 0.08) inset,
+      0 2px 6px -1px oklch(0 0 0 / 0.25),
+      0 8px 24px -4px oklch(0 0 0 / 0.35),
+      0 16px 40px -8px oklch(0 0 0 / 0.25);
   }
 
-  /* Soft glass — nested elements (no blur on mobile) */
+  /* Soft glass — nested elements with subtle tint */
   .glass-soft {
-    @apply bg-card/70 border border-border/50 rounded-[0.75rem];
-    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.4) inset;
+    @apply bg-card/80 border border-border/30 rounded-[0.75rem];
+    box-shadow: 0 1px 2px 0 oklch(0.15 0.01 260 / 0.03);
   }
   .dark .glass-soft {
-    @apply bg-white/8 border-white/12;
-    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.08) inset;
+    @apply bg-white/5 border-white/8;
+    box-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.15);
   }
   @media (min-width: 1024px) {
     .glass-soft {
@@ -313,41 +314,51 @@
 
   /* Premium shadow — only on desktop */
   .premium-shadow {
-    box-shadow: 0 4px 12px -2px oklch(0.16 0.02 270 / 0.12);
+    box-shadow:
+      0 1px 2px 0 oklch(0.15 0.01 260 / 0.04),
+      0 4px 10px -2px oklch(0.15 0.01 260 / 0.06),
+      0 8px 20px -4px oklch(0.15 0.01 260 / 0.05);
   }
   .dark .premium-shadow {
-    box-shadow: 0 4px 12px -2px oklch(0 0 0 / 0.4);
+    box-shadow:
+      0 1px 3px 0 oklch(0 0 0 / 0.20),
+      0 4px 10px -2px oklch(0 0 0 / 0.15);
   }
   @media (min-width: 1024px) {
     .premium-shadow {
       box-shadow:
-        0 1px 0 0 oklch(1 0 0 / 0.6) inset,
-        0 12px 32px -8px oklch(0.16 0.02 270 / 0.18),
-        0 4px 10px -4px oklch(0.16 0.02 270 / 0.10);
+        0 1px 0 0 oklch(1 0 0 / 0.5) inset,
+        0 2px 6px -1px oklch(0.15 0.01 260 / 0.06),
+        0 8px 20px -4px oklch(0.15 0.01 260 / 0.08),
+        0 16px 36px -8px oklch(0.15 0.01 260 / 0.06);
     }
     .dark .premium-shadow {
       box-shadow:
-        0 1px 0 0 oklch(1 0 0 / 0.08) inset,
-        0 12px 32px -8px oklch(0 0 0 / 0.6),
-        0 4px 10px -4px oklch(0 0 0 / 0.35);
+        0 1px 0 0 oklch(1 0 0 / 0.06) inset,
+        0 2px 6px -1px oklch(0 0 0 / 0.20),
+        0 8px 24px -4px oklch(0 0 0 / 0.30),
+        0 16px 36px -8px oklch(0 0 0 / 0.20);
     }
   }
 
   /* Hover lift — desktop only (no hover on touch devices) */
   .hover-lift {
-    @apply transition-transform duration-200 ease-out;
+    @apply transition-all duration-200 ease-out;
   }
   @media (hover: hover) and (min-width: 1024px) {
     .hover-lift:hover {
       transform: translateY(-2px);
       box-shadow:
-        0 1px 0 0 oklch(1 0 0 / 0.7) inset,
-        0 8px 20px -4px oklch(0.52 0.21 270 / 0.15);
+        0 1px 0 0 oklch(1 0 0 / 0.6) inset,
+        0 4px 10px -2px oklch(0.52 0.21 265 / 0.10),
+        0 8px 20px -4px oklch(0.52 0.21 265 / 0.08),
+        0 16px 32px -8px oklch(0.52 0.21 265 / 0.06);
     }
     .dark .hover-lift:hover {
       box-shadow:
         0 1px 0 0 oklch(1 0 0 / 0.10) inset,
-        0 8px 20px -4px oklch(0.68 0.2 270 / 0.25);
+        0 4px 12px -2px oklch(0.70 0.18 265 / 0.20),
+        0 8px 24px -4px oklch(0.70 0.18 265 / 0.15);
     }
   }
 
