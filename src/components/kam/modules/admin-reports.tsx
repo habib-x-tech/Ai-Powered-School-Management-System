@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useApi } from "@/hooks/use-api";
-import { GlassCard, PageHeader, EmptyState, LoadingState, SectionTitle, StatCard, ProgressBar } from "@/components/kam/primitives";
+import { GlassCard, PageHeader, EmptyState, LoadingState, SectionTitle, StatCard } from "@/components/kam/primitives";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { BarChart3, Download, Award, Users, CalendarCheck, BookOpen } from "lucide-react";
+import { BarChart3, Download, Award, Users, CalendarCheck } from "lucide-react";
 import type { ClassView } from "@/types";
 
 export function AdminReports() {
@@ -88,7 +88,6 @@ export function AdminReports() {
           </div>
          )}
       </GlassCard>
-      <div className="hidden"><BookOpen /><ProgressBar /></div>
     </div>
   );
 }

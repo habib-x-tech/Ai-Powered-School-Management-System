@@ -35,21 +35,6 @@ export async function getSetting(key: SettingKey | string): Promise<string> {
   return row?.value ?? DEFAULTS[key] ?? "";
 }
 
-export async function setSetting(key: SettingKey | string, value: string): Promise<void> {
-  await db.schoolSetting.upsert({
-    where: { key },
-    create: { key, value },
-    update: { value },
-  });
-}
-
-export async function getAllSettings(): Promise<Record<string, string>> {
-  const rows = await db.schoolSetting.findMany();
-  const map: Record<string, string> = { ...DEFAULTS };
-  for (const r of rows) map[r.key] = r.value;
-  return map;
-}
-
 export async function getGradeRules(): Promise<GradeRule[]> {
   const raw = await getSetting("grade.rules");
   try {

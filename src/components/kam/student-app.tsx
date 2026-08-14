@@ -3,7 +3,7 @@ import { useState } from "react";
 import { DashboardShell, type NavItem } from "@/components/kam/dashboard-shell";
 import {
   LayoutDashboard, CalendarCheck, GraduationCap, Award, BookOpen,
-  BookMarked, CalendarDays, Bell, User as UserIcon, ClipboardList,
+  BookMarked, CalendarDays, Bell, User as UserIcon,
 } from "lucide-react";
 import { StudentOverview } from "@/components/kam/modules/student-overview";
 import { StudentAttendance } from "@/components/kam/modules/student-attendance";
@@ -44,4 +44,3 @@ export function StudentApp() {
   );
 }
 
-void ClipboardList;

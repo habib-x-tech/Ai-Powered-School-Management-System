@@ -45,14 +45,6 @@ export class FaceRecognitionService {
     this.apiKey = process.env.FACE_RECOGNITION_API_KEY;
   }
 
-  isAvailable(): boolean {
-    return this.provider !== "mock" || true; // mock is always available as a fallback
-  }
-
-  isEnabled(): boolean {
-    return this.provider !== "mock";
-  }
-
   getProvider(): FaceProvider {
     return this.provider;
   }

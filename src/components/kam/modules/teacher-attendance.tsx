@@ -4,7 +4,7 @@ import { useApi, apiPost } from "@/hooks/use-api";
 import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge, ProgressBar, SectionTitle, ErrorState } from "@/components/kam/primitives";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, Upload, ClipboardCheck, Check, X, Loader2, Image as ImageIcon, AlertTriangle, Sparkles, RefreshCw } from "lucide-react";
+import { Camera, Upload, ClipboardCheck, Check, Loader2, Image as ImageIcon, Sparkles, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { ClassView, SubjectView } from "@/types";
@@ -451,5 +451,3 @@ export function TeacherAttendance() {
   );
 }
 
-void AlertTriangle;
-void X;

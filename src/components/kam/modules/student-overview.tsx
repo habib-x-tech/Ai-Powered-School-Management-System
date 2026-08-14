@@ -1,7 +1,7 @@
 "use client";
 import { useApi } from "@/hooks/use-api";
 import { GlassCard, StatCard, EmptyState, LoadingState, ProgressBar, SectionTitle, StatusBadge } from "@/components/kam/primitives";
-import { CalendarCheck, GraduationCap, BookOpen, BookMarked, Bell, Calendar, AlertTriangle, ArrowRight, Clock } from "lucide-react";
+import { CalendarCheck, GraduationCap, BookOpen, BookMarked, Bell, Calendar, AlertTriangle, ArrowRight } from "lucide-react";
 
 interface StudentDashboard {
   role: "student";

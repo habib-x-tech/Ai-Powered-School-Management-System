@@ -1,7 +1,7 @@
 "use client";
 import { useApi } from "@/hooks/use-api";
 import { GlassCard, StatCard, EmptyState, LoadingState, SectionTitle, StatusBadge } from "@/components/kam/primitives";
-import { Users, CalendarCheck, BookOpen, BookMarked, FileText, Clock, ArrowRight } from "lucide-react";
+import { Users, CalendarCheck, BookOpen, FileText, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface TeacherDashboard {
@@ -110,4 +110,3 @@ export function TeacherOverview({ onNavigate }: { onNavigate: (k: string) => voi
   );
 }
 
-void BookMarked;

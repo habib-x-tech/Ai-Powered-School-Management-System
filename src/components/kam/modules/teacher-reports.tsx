@@ -4,7 +4,7 @@ import { useApi } from "@/hooks/use-api";
 import { GlassCard, PageHeader, EmptyState, LoadingState, StatCard, ProgressBar, SectionTitle } from "@/components/kam/primitives";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { BarChart3, TrendingUp, Download, Award, Users, CalendarCheck } from "lucide-react";
+import { BarChart3, TrendingUp, Download, Award } from "lucide-react";
 import type { ClassView } from "@/types";
 
 export function TeacherReports() {
@@ -143,10 +143,6 @@ export function TeacherReports() {
         <StatCard label="Records" value={data?.items?.length ?? 0} icon={<TrendingUp className="h-4 w-4" />} />
         <StatCard label="Status" value="Ready" icon={<Award className="h-4 w-4" />} accent="success" />
         <StatCard label="Export" value="CSV" icon={<Download className="h-4 w-4" />} />
-      </div>
-
-      <div className="hidden">
-        <Users /><CalendarCheck />
       </div>
     </div>
   );

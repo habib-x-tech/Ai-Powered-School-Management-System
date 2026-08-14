@@ -1,6 +1,6 @@
 "use client";
 import { useApi } from "@/hooks/use-api";
-import { GlassCard, PageHeader, EmptyState, LoadingState, StatCard, ProgressBar, StatusBadge, SectionTitle } from "@/components/kam/primitives";
+import { GlassCard, PageHeader, EmptyState, LoadingState, StatCard, ProgressBar, SectionTitle } from "@/components/kam/primitives";
 import { GraduationCap, TrendingUp, Award } from "lucide-react";
 
 interface MarkItem { id: string; examName: string; examType: string; subjectName: string; marks: number; maxMarks: number; grade: string; remarks: string | null }

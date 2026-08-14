@@ -2,7 +2,7 @@
 import { useApi, apiPost, apiDelete } from "@/hooks/use-api";
 import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge, SectionTitle } from "@/components/kam/primitives";
 import { Button } from "@/components/ui/button";
-import { Send, Trash2, BookOpen, Award } from "lucide-react";
+import { Send, Trash2, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 
 interface QuizItem { id: string; title: string; subjectName: string | null; className: string | null; duration: number; totalMarks: number; status: string; questionCount: number; attempts: number }
@@ -58,7 +58,6 @@ export function AdminQuizzes() {
           </div>
         </GlassCard>
       )}
-      <div className="hidden"><Award /></div>
     </div>
   );
 }

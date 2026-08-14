@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Landing } from "@/components/kam/landing";
 import { LoginDialog } from "@/components/kam/login-dialog";
@@ -13,12 +13,6 @@ function Root() {
   const { user, loading } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginRole, setLoginRole] = useState<"student" | "teacher" | "admin">("student");
-
-  useEffect(() => {
-    if (!loading && !user) {
-      // Don't auto-open — let user explore landing first
-    }
-  }, [loading, user]);
 
   if (loading) {
     return (

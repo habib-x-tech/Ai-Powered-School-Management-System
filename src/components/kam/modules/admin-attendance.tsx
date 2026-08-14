@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useApi } from "@/hooks/use-api";
-import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge, SectionTitle, ProgressBar, StatCard } from "@/components/kam/primitives";
+import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge, SectionTitle, StatCard } from "@/components/kam/primitives";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { CalendarCheck, Users, AlertTriangle, Download } from "lucide-react";
@@ -111,4 +111,3 @@ export function AdminAttendance() {
   );
 }
 
-void ProgressBar;

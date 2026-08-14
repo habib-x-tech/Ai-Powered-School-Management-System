@@ -76,11 +76,3 @@ export async function requireRole(...roles: Role[]): Promise<SessionPayload> {
   return u;
 }
 
-/** Helper for API routes to handle auth errors uniformly */
-export function authErrorResponse(err: unknown) {
-  if (err instanceof Error) {
-    if (err.message === "UNAUTHORIZED") return Response.json({ error: "Authentication required" }, { status: 401 });
-    if (err.message === "FORBIDDEN") return Response.json({ error: "Insufficient permissions" }, { status: 403 });
-  }
-  return null;
-}

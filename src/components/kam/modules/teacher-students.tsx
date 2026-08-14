@@ -4,7 +4,7 @@ import { useApi } from "@/hooks/use-api";
 import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge, SectionTitle, ProgressBar } from "@/components/kam/primitives";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Users, CalendarCheck, Mail, Phone, User as UserIcon } from "lucide-react";
+import { Search, Users, Mail, Phone } from "lucide-react";
 import type { ClassView, StudentView } from "@/types";
 
 export function TeacherStudents() {
@@ -92,5 +92,3 @@ export function TeacherStudents() {
   );
 }
 
-void UserIcon;
-void CalendarCheck;
