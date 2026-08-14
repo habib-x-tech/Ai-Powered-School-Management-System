@@ -55,10 +55,10 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
       <aside
         className={cn(
           "hidden lg:flex flex-col w-[15.5rem] shrink-0 relative",
-          "bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl",
+          "bg-white/40 dark:bg-[oklch(0.155_0.006_300)]/60 backdrop-blur-2xl",
         )}
         style={{
-          backgroundImage: "linear-gradient(180deg, oklch(0.52 0.21 265 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.52 0.21 265 / 0.03) 100%)",
+          backgroundImage: "linear-gradient(180deg, oklch(0.60 0.20 275 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.60 0.20 275 / 0.03) 100%)",
           boxShadow: "inset 1px 0 0 0 oklch(1 0 0 / 0.15), inset -1px 0 0 0 oklch(0 0 0 / 0.03), 4px 0 24px -8px oklch(0 0 0 / 0.06)",
           borderRight: "1px solid oklch(1 0 0 / 0.15)",
         }}
@@ -91,8 +91,8 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
                     <span
                       className="absolute inset-0 rounded-[0.625rem]"
                       style={{
-                        background: "linear-gradient(135deg, oklch(0.55 0.22 265 / 0.95) 0%, oklch(0.48 0.20 265 / 0.9) 50%, oklch(0.52 0.21 265 / 0.92) 100%)",
-                        boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 0 oklch(0 0 0 / 0.12), inset 1px 0 0 0 oklch(1 0 0 / 0.08), 0 2px 12px -2px oklch(0.52 0.21 265 / 0.35)",
+                        background: "linear-gradient(135deg, oklch(0.60 0.20 275 / 0.95) 0%, oklch(0.55 0.20 275 / 0.9) 50%, oklch(0.60 0.20 275 / 0.92) 100%)",
+                        boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 0 oklch(0 0 0 / 0.12), inset 1px 0 0 0 oklch(1 0 0 / 0.08), 0 2px 12px -2px oklch(0.60 0.20 275 / 0.35)",
                       }}
                     />
                     {/* Glossy top sheen — the "water" highlight */}
@@ -122,7 +122,7 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-[0.75rem] relative overflow-hidden"
             style={{
               background: "oklch(1 0 0 / 0.5)",
-              boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.3), inset 0 0 0 1px oklch(0.52 0.21 265 / 0.08)",
+              boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.3), inset 0 0 0 1px oklch(0.60 0.20 275 / 0.08)",
             }}
           >
             <Avatar className="h-8 w-8 rounded-[0.625rem] relative z-10">
@@ -159,9 +159,9 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "spring", damping: 30, stiffness: 280 }}
-              className="w-64 h-full flex flex-col bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl"
+              className="w-64 h-full flex flex-col bg-white/40 dark:bg-[oklch(0.155_0.006_300)]/60 backdrop-blur-2xl"
               style={{
-                backgroundImage: "linear-gradient(180deg, oklch(0.52 0.21 265 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.52 0.21 265 / 0.03) 100%)",
+                backgroundImage: "linear-gradient(180deg, oklch(0.60 0.20 275 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.60 0.20 275 / 0.03) 100%)",
                 boxShadow: "inset 1px 0 0 0 oklch(1 0 0 / 0.15)",
                 borderRight: "1px solid oklch(1 0 0 / 0.15)",
               }}
@@ -195,8 +195,8 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
                           <span
                             className="absolute inset-0 rounded-[0.625rem]"
                             style={{
-                              background: "linear-gradient(135deg, oklch(0.55 0.22 265 / 0.95) 0%, oklch(0.48 0.20 265 / 0.9) 50%, oklch(0.52 0.21 265 / 0.92) 100%)",
-                              boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 0 oklch(0 0 0 / 0.12), 0 2px 12px -2px oklch(0.52 0.21 265 / 0.35)",
+                              background: "linear-gradient(135deg, oklch(0.60 0.20 275 / 0.95) 0%, oklch(0.55 0.20 275 / 0.9) 50%, oklch(0.60 0.20 275 / 0.92) 100%)",
+                              boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 0 oklch(0 0 0 / 0.12), 0 2px 12px -2px oklch(0.60 0.20 275 / 0.35)",
                             }}
                           />
                           <span
@@ -299,7 +299,7 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
 
       {/* Mobile bottom nav — Water morphism glass */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom bg-white/40 dark:bg-[oklch(0.155_0.006_300)]/60 backdrop-blur-2xl"
         style={{
           borderTop: "1px solid oklch(1 0 0 / 0.15)",
           boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.15), 0 -4px 20px -4px oklch(0 0 0 / 0.06)",
@@ -321,7 +321,7 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
                   <span
                     className="absolute inset-0 rounded-[0.625rem]"
                     style={{
-                      background: "linear-gradient(135deg, oklch(0.52 0.21 265 / 0.12), oklch(0.52 0.21 265 / 0.06))",
+                      background: "linear-gradient(135deg, oklch(0.60 0.20 275 / 0.12), oklch(0.60 0.20 275 / 0.06))",
                       boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.2)",
                     }}
                   />
