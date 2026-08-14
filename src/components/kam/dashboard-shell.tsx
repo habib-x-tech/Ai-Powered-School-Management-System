@@ -51,11 +51,17 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
 
   return (
     <div className="min-h-screen flex">
-      {/* Desktop Sidebar */}
+      {/* Desktop Sidebar — Water morphism glass */}
       <aside
         className={cn(
-          "hidden lg:flex flex-col w-[15.5rem] shrink-0 border-r border-border/60 bg-sidebar"
+          "hidden lg:flex flex-col w-[15.5rem] shrink-0 relative",
+          "bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl",
         )}
+        style={{
+          backgroundImage: "linear-gradient(180deg, oklch(0.52 0.21 265 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.52 0.21 265 / 0.03) 100%)",
+          boxShadow: "inset 1px 0 0 0 oklch(1 0 0 / 0.15), inset -1px 0 0 0 oklch(0 0 0 / 0.03), 4px 0 24px -8px oklch(0 0 0 / 0.06)",
+          borderRight: "1px solid oklch(1 0 0 / 0.15)",
+        }}
       >
         <div className="px-5 py-5 flex items-center gap-3">
           <KamLogo size={36} />
@@ -73,19 +79,38 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
                 key={item.key}
                 onClick={() => navigate(item.key)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-[0.625rem] text-[0.825rem] transition-all duration-150 mb-0.5 relative",
+                  "w-full flex items-center gap-3 px-3 py-2 rounded-[0.625rem] text-[0.825rem] transition-all duration-200 mb-0.5 relative overflow-hidden",
                   isActive
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-foreground/70 hover:text-foreground hover:bg-primary/8 font-medium"
+                    ? "text-primary-foreground font-semibold"
+                    : "text-foreground/70 hover:text-foreground font-medium"
                 )}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-primary-foreground/80" />
+                  <>
+                    {/* Water morphism active pill — glossy gradient with inner light refraction */}
+                    <span
+                      className="absolute inset-0 rounded-[0.625rem]"
+                      style={{
+                        background: "linear-gradient(135deg, oklch(0.55 0.22 265 / 0.95) 0%, oklch(0.48 0.20 265 / 0.9) 50%, oklch(0.52 0.21 265 / 0.92) 100%)",
+                        boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 0 oklch(0 0 0 / 0.12), inset 1px 0 0 0 oklch(1 0 0 / 0.08), 0 2px 12px -2px oklch(0.52 0.21 265 / 0.35)",
+                      }}
+                    />
+                    {/* Glossy top sheen — the "water" highlight */}
+                    <span
+                      className="absolute inset-x-1 top-0 h-1/2 rounded-t-[0.5rem] pointer-events-none"
+                      style={{ background: "linear-gradient(180deg, oklch(1 0 0 / 0.18) 0%, transparent 100%)" }}
+                    />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-white/50 z-10" />
+                  </>
                 )}
-                <item.icon className={cn("h-[18px] w-[18px] shrink-0 transition-colors", isActive ? "text-primary-foreground" : "text-muted-foreground")} />
-                <span className="flex-1 text-left truncate">{item.label}</span>
+                {/* Water morphism hover wash for inactive items */}
+                {!isActive && (
+                  <span className="absolute inset-0 rounded-[0.625rem] bg-transparent hover:bg-primary/8 transition-colors duration-200" />
+                )}
+                <item.icon className={cn("h-[18px] w-[18px] shrink-0 relative z-10 transition-colors", isActive ? "text-primary-foreground" : "text-muted-foreground")} />
+                <span className="flex-1 text-left truncate relative z-10">{item.label}</span>
                 {item.badge ? (
-                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px] rounded-full">{item.badge}</Badge>
+                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px] rounded-full relative z-10">{item.badge}</Badge>
                 ) : null}
               </button>
             );
@@ -93,17 +118,23 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
         </nav>
         <div className="hairline mx-4" />
         <div className="p-3">
-          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-[0.875rem] glass-soft">
-            <Avatar className="h-8 w-8 rounded-[0.625rem]">
+          <div
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-[0.75rem] relative overflow-hidden"
+            style={{
+              background: "oklch(1 0 0 / 0.5)",
+              boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.3), inset 0 0 0 1px oklch(0.52 0.21 265 / 0.08)",
+            }}
+          >
+            <Avatar className="h-8 w-8 rounded-[0.625rem] relative z-10">
               <AvatarFallback className="text-xs bg-primary/15 text-primary rounded-[0.625rem] font-semibold">{initials}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 relative z-10">
               <p className="text-xs font-medium truncate">{user?.name}</p>
               <p className="text-[10px] text-muted-foreground truncate">{user?.email}</p>
             </div>
             <button
               onClick={() => logout()}
-              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors relative z-10"
               title="Sign out"
               aria-label="Sign out"
             >
@@ -128,7 +159,12 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "spring", damping: 30, stiffness: 280 }}
-              className="w-64 h-full bg-sidebar border-r border-border/60 flex flex-col"
+              className="w-64 h-full flex flex-col bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl"
+              style={{
+                backgroundImage: "linear-gradient(180deg, oklch(0.52 0.21 265 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.52 0.21 265 / 0.03) 100%)",
+                boxShadow: "inset 1px 0 0 0 oklch(1 0 0 / 0.15)",
+                borderRight: "1px solid oklch(1 0 0 / 0.15)",
+              }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="px-5 py-5 flex items-center justify-between">
@@ -136,7 +172,7 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
                   <KamLogo size={32} />
                   <p className="text-sm font-semibold text-foreground">{branding.name}</p>
                 </div>
-                <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted/60 text-foreground">
+                <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-primary/8 text-foreground">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -148,18 +184,34 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
                       key={item.key}
                       onClick={() => navigate(item.key)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-3 py-2 rounded-[0.625rem] text-[0.825rem] transition-all duration-150 mb-0.5 relative",
+                        "w-full flex items-center gap-3 px-3 py-2 rounded-[0.625rem] text-[0.825rem] transition-all duration-200 mb-0.5 relative overflow-hidden",
                         isActive
-                          ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                          : "text-foreground/70 hover:text-foreground hover:bg-primary/8 font-medium"
+                          ? "text-primary-foreground font-semibold"
+                          : "text-foreground/70 hover:text-foreground font-medium"
                       )}
                     >
                       {isActive && (
-                        <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-primary-foreground/80" />
+                        <>
+                          <span
+                            className="absolute inset-0 rounded-[0.625rem]"
+                            style={{
+                              background: "linear-gradient(135deg, oklch(0.55 0.22 265 / 0.95) 0%, oklch(0.48 0.20 265 / 0.9) 50%, oklch(0.52 0.21 265 / 0.92) 100%)",
+                              boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 0 oklch(0 0 0 / 0.12), 0 2px 12px -2px oklch(0.52 0.21 265 / 0.35)",
+                            }}
+                          />
+                          <span
+                            className="absolute inset-x-1 top-0 h-1/2 rounded-t-[0.5rem] pointer-events-none"
+                            style={{ background: "linear-gradient(180deg, oklch(1 0 0 / 0.18) 0%, transparent 100%)" }}
+                          />
+                          <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-white/50 z-10" />
+                        </>
                       )}
-                      <item.icon className={cn("h-[18px] w-[18px] shrink-0", isActive ? "text-primary-foreground" : "text-muted-foreground")} />
-                      <span className="flex-1 text-left truncate">{item.label}</span>
-                      {item.badge ? <Badge variant="secondary" className="h-5 px-1.5 text-[10px] rounded-full">{item.badge}</Badge> : null}
+                      {!isActive && (
+                        <span className="absolute inset-0 rounded-[0.625rem] bg-transparent hover:bg-primary/8 transition-colors duration-200" />
+                      )}
+                      <item.icon className={cn("h-[18px] w-[18px] shrink-0 relative z-10", isActive ? "text-primary-foreground" : "text-muted-foreground")} />
+                      <span className="flex-1 text-left truncate relative z-10">{item.label}</span>
+                      {item.badge ? <Badge variant="secondary" className="h-5 px-1.5 text-[10px] rounded-full relative z-10">{item.badge}</Badge> : null}
                     </button>
                   );
                 })}
@@ -179,8 +231,11 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar — iOS-style frosted sticky */}
-        <header className="sticky top-0 z-30 safe-top border-b border-border/40 bg-background/60 backdrop-blur-2xl">
+        {/* Top bar — Water morphism frosted glass */}
+        <header
+          className="sticky top-0 z-30 safe-top border-b border-white/15 dark:border-white/8 bg-white/50 dark:bg-white/5 backdrop-blur-xl"
+          style={{ boxShadow: "inset 0 -1px 0 0 oklch(0 0 0 / 0.04)" }}
+        >
           <div className="flex items-center justify-between px-4 sm:px-6 h-14">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
@@ -242,8 +297,14 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
         </main>
       </div>
 
-      {/* Mobile bottom nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-strong border-t border-border/40 safe-bottom">
+      {/* Mobile bottom nav — Water morphism glass */}
+      <nav
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl"
+        style={{
+          borderTop: "1px solid oklch(1 0 0 / 0.15)",
+          boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.15), 0 -4px 20px -4px oklch(0 0 0 / 0.06)",
+        }}
+      >
         <div className="flex items-center justify-around px-1.5 py-1.5">
           {navItems.slice(0, 5).map(item => {
             const isActive = activeKey === item.key;
@@ -252,12 +313,21 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
                 key={item.key}
                 onClick={() => navigate(item.key)}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-[0.625rem] text-[10px] min-w-[3.5rem] transition-all duration-150",
-                  isActive ? "text-primary bg-primary/10 font-semibold" : "text-foreground/60 hover:text-foreground font-medium"
+                  "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-[0.625rem] text-[10px] min-w-[3.5rem] transition-all duration-200 relative overflow-hidden",
+                  isActive ? "text-primary font-semibold" : "text-foreground/60 hover:text-foreground font-medium"
                 )}
               >
-                <item.icon className={cn("h-[18px] w-[18px] transition-transform", isActive && "scale-110")} />
-                <span className="truncate max-w-[3.5rem]">{item.label}</span>
+                {isActive && (
+                  <span
+                    className="absolute inset-0 rounded-[0.625rem]"
+                    style={{
+                      background: "linear-gradient(135deg, oklch(0.52 0.21 265 / 0.12), oklch(0.52 0.21 265 / 0.06))",
+                      boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.2)",
+                    }}
+                  />
+                )}
+                <item.icon className={cn("h-[18px] w-[18px] transition-transform relative z-10", isActive ? "scale-110 text-primary" : "")} />
+                <span className="truncate max-w-[3.5rem] relative z-10">{item.label}</span>
               </button>
             );
           })}
