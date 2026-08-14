@@ -24,41 +24,42 @@ interface StatCardProps {
 }
 
 export function StatCard({ label, value, icon, change, trend = "neutral", accent = "default" }: StatCardProps) {
-  // Vibrant accent palette — each accent has a soft background tint + saturated icon container
+  // Vibrant accent palette — light mode: soft tinted bg + solid icon
+  // Dark mode: rich tinted bg (visible) + solid icon with glow
   const accentStyles = {
     default: {
-      bg: "bg-indigo-50 dark:bg-indigo-500/10",
-      border: "border-indigo-200/60 dark:border-indigo-500/20",
-      iconBg: "bg-indigo-500 text-white",
-      glow: "bg-indigo-400/30",
+      bg: "bg-indigo-50 dark:bg-indigo-500/15",
+      border: "border-indigo-200/60 dark:border-indigo-500/25",
+      iconBg: "bg-indigo-500 text-white dark:bg-indigo-500 dark:text-white dark:shadow-indigo-500/30",
+      glow: "bg-indigo-400/30 dark:bg-indigo-500/20",
       trend: "text-indigo-600 dark:text-indigo-400",
     },
     success: {
-      bg: "bg-emerald-50 dark:bg-emerald-500/10",
-      border: "border-emerald-200/60 dark:border-emerald-500/20",
-      iconBg: "bg-emerald-500 text-white",
-      glow: "bg-emerald-400/30",
+      bg: "bg-emerald-50 dark:bg-emerald-500/15",
+      border: "border-emerald-200/60 dark:border-emerald-500/25",
+      iconBg: "bg-emerald-500 text-white dark:bg-emerald-500 dark:text-white dark:shadow-emerald-500/30",
+      glow: "bg-emerald-400/30 dark:bg-emerald-500/20",
       trend: "text-emerald-600 dark:text-emerald-400",
     },
     warning: {
-      bg: "bg-amber-50 dark:bg-amber-500/10",
-      border: "border-amber-200/60 dark:border-amber-500/20",
-      iconBg: "bg-amber-500 text-white",
-      glow: "bg-amber-400/30",
+      bg: "bg-amber-50 dark:bg-amber-500/15",
+      border: "border-amber-200/60 dark:border-amber-500/25",
+      iconBg: "bg-amber-500 text-white dark:bg-amber-500 dark:text-white dark:shadow-amber-500/30",
+      glow: "bg-amber-400/30 dark:bg-amber-500/20",
       trend: "text-amber-600 dark:text-amber-400",
     },
     danger: {
-      bg: "bg-rose-50 dark:bg-rose-500/10",
-      border: "border-rose-200/60 dark:border-rose-500/20",
-      iconBg: "bg-rose-500 text-white",
-      glow: "bg-rose-400/30",
+      bg: "bg-rose-50 dark:bg-rose-500/15",
+      border: "border-rose-200/60 dark:border-rose-500/25",
+      iconBg: "bg-rose-500 text-white dark:bg-rose-500 dark:text-white dark:shadow-rose-500/30",
+      glow: "bg-rose-400/30 dark:bg-rose-500/20",
       trend: "text-rose-600 dark:text-rose-400",
     },
     info: {
-      bg: "bg-sky-50 dark:bg-sky-500/10",
-      border: "border-sky-200/60 dark:border-sky-500/20",
-      iconBg: "bg-sky-500 text-white",
-      glow: "bg-sky-400/30",
+      bg: "bg-sky-50 dark:bg-sky-500/15",
+      border: "border-sky-200/60 dark:border-sky-500/25",
+      iconBg: "bg-sky-500 text-white dark:bg-sky-500 dark:text-white dark:shadow-sky-500/30",
+      glow: "bg-sky-400/30 dark:bg-sky-500/20",
       trend: "text-sky-600 dark:text-sky-400",
     },
   }[accent];
@@ -78,7 +79,7 @@ export function StatCard({ label, value, icon, change, trend = "neutral", accent
           )}
         </div>
         {icon && (
-          <div className={`shrink-0 rounded-[0.75rem] p-2.5 shadow-sm ${accentStyles.iconBg}`}>
+          <div className={`shrink-0 rounded-[0.75rem] p-2.5 shadow-lg ${accentStyles.iconBg}`}>
             {icon}
           </div>
         )}
