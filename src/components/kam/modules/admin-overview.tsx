@@ -89,7 +89,7 @@ export function AdminOverview({ onNavigate }: { onNavigate: (k: string) => void 
               <XAxis type="number" stroke="oklch(0.45 0.01 270)" fontSize={11} tickLine={false} axisLine={false} unit="%" />
               <YAxis type="category" dataKey="name" stroke="oklch(0.45 0.01 270)" fontSize={11} tickLine={false} axisLine={false} width={28} />
               <Tooltip contentStyle={{ background: "#fff", border: "1px solid oklch(0.86 0.008 270)", borderRadius: "12px", fontSize: "12px", color: "#111", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }} />
-              <Bar dataKey="avg" fill="#F59E0B" radius={[0, 6, 6, 0]} />
+              <Bar dataKey="avg" fill="#6366F1" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </GlassCard>

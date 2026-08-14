@@ -170,18 +170,13 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    /* Smooth subtle gradient — very faint, just for depth */
-    background-image:
-      radial-gradient(at 0% 0%, oklch(0.52 0.21 265 / 0.04) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, oklch(0.62 0.20 290 / 0.03) 0px, transparent 50%);
+    /* Very subtle gradient — barely visible, just for depth */
+    background-image: radial-gradient(at 0% 0%, oklch(0.52 0.21 265 / 0.025) 0px, transparent 60%);
     background-attachment: fixed;
   }
   .dark body {
-    /* Smooth ambient gradient — soft indigo + purple, NOT harsh */
-    background-image:
-      radial-gradient(at 0% 0%, oklch(0.55 0.16 265 / 0.18) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, oklch(0.50 0.16 290 / 0.12) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, oklch(0.50 0.14 220 / 0.10) 0px, transparent 50%);
+    /* Very subtle gradient — calm, not flashy */
+    background-image: radial-gradient(at 0% 0%, oklch(0.55 0.16 265 / 0.12) 0px, transparent 60%);
     background-attachment: fixed;
   }
 
