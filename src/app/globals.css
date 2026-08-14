@@ -105,56 +105,56 @@
    Not pure black — uses rich charcoal with blue undertones
    =================================================================== */
 .dark {
-  /* Background — warm deep charcoal (NOT cold blue-black) */
-  --background: oklch(0.135 0.006 300);
-  --foreground: oklch(0.93 0.004 300);
+  /* Background — soft warm dark, NOT too dark */
+  --background: oklch(0.17 0.008 285);
+  --foreground: oklch(0.95 0.004 285);
 
-  /* Cards — warm elevated surface */
-  --card: oklch(0.175 0.008 300 / 100%);
-  --card-foreground: oklch(0.93 0.004 300);
-  --popover: oklch(0.19 0.009 300 / 100%);
-  --popover-foreground: oklch(0.93 0.004 300);
+  /* Cards — lighter elevated surface for clear separation */
+  --card: oklch(0.22 0.010 285 / 100%);
+  --card-foreground: oklch(0.95 0.004 285);
+  --popover: oklch(0.23 0.011 285 / 100%);
+  --popover-foreground: oklch(0.95 0.004 285);
 
-  /* Primary — rich royal indigo */
-  --primary: oklch(0.65 0.20 275);
+  /* Primary — soft indigo */
+  --primary: oklch(0.68 0.18 275);
   --primary-foreground: oklch(0.99 0 0);
 
-  /* Secondary — warm elevated gray */
-  --secondary: oklch(0.21 0.008 300);
-  --secondary-foreground: oklch(0.90 0.004 300);
+  /* Secondary — soft elevated */
+  --secondary: oklch(0.25 0.010 285);
+  --secondary-foreground: oklch(0.92 0.004 285);
 
-  /* Muted — warm gray, readable */
-  --muted: oklch(0.20 0.006 300);
-  --muted-foreground: oklch(0.68 0.010 300);
+  /* Muted — soft warm gray, clearly readable */
+  --muted: oklch(0.24 0.008 285);
+  --muted-foreground: oklch(0.72 0.010 285);
 
-  /* Accent — warm violet */
-  --accent: oklch(0.35 0.10 300 / 70%);
-  --accent-foreground: oklch(0.93 0.004 300);
+  /* Accent — soft violet */
+  --accent: oklch(0.38 0.10 300 / 70%);
+  --accent-foreground: oklch(0.95 0.004 285);
 
-  /* Destructive — warm red */
-  --destructive: oklch(0.65 0.20 20);
+  /* Destructive — soft red */
+  --destructive: oklch(0.68 0.20 20);
 
-  /* Borders — warm subtle edges */
-  --border: oklch(0.28 0.008 300 / 60%);
-  --input: oklch(0.24 0.008 300 / 80%);
-  --ring: oklch(0.65 0.20 275);
+  /* Borders — soft visible edges */
+  --border: oklch(0.32 0.010 285 / 50%);
+  --input: oklch(0.28 0.010 285 / 70%);
+  --ring: oklch(0.68 0.18 275);
 
-  /* Chart palette — warm jewel tones */
-  --chart-1: oklch(0.65 0.20 275);
-  --chart-2: oklch(0.68 0.16 165);
-  --chart-3: oklch(0.78 0.14 60);
-  --chart-4: oklch(0.68 0.20 350);
-  --chart-5: oklch(0.72 0.16 200);
+  /* Chart palette — soft jewel tones */
+  --chart-1: oklch(0.68 0.18 275);
+  --chart-2: oklch(0.70 0.16 165);
+  --chart-3: oklch(0.80 0.14 60);
+  --chart-4: oklch(0.70 0.20 350);
+  --chart-5: oklch(0.74 0.16 200);
 
-  /* Sidebar — warm darker surface */
-  --sidebar: oklch(0.155 0.006 300 / 100%);
-  --sidebar-foreground: oklch(0.88 0.004 300);
-  --sidebar-primary: oklch(0.65 0.20 275);
+  /* Sidebar — soft darker surface */
+  --sidebar: oklch(0.19 0.008 285 / 100%);
+  --sidebar-foreground: oklch(0.90 0.004 285);
+  --sidebar-primary: oklch(0.68 0.18 275);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.23 0.008 300);
-  --sidebar-accent-foreground: oklch(0.90 0.004 300);
-  --sidebar-border: oklch(0.26 0.008 300 / 50%);
-  --sidebar-ring: oklch(0.65 0.20 275);
+  --sidebar-accent: oklch(0.27 0.010 285);
+  --sidebar-accent-foreground: oklch(0.92 0.004 285);
+  --sidebar-border: oklch(0.30 0.010 285 / 40%);
+  --sidebar-ring: oklch(0.68 0.18 275);
 }
 
 @layer base {

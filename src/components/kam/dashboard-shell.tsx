@@ -51,11 +51,11 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
 
   return (
     <div className="min-h-screen flex">
-      {/* Desktop Sidebar — Water morphism glass */}
+      {/* Desktop Sidebar — Fixed, water morphism glass */}
       <aside
         className={cn(
-          "hidden lg:flex flex-col w-[15.5rem] shrink-0 relative",
-          "bg-white/40 dark:bg-[oklch(0.155_0.006_300)]/60 backdrop-blur-2xl",
+          "hidden lg:flex flex-col w-[15.5rem] shrink-0 fixed top-0 left-0 bottom-0 z-40",
+          "bg-white/40 dark:bg-[oklch(0.19_0.008_285)]/70 backdrop-blur-2xl",
         )}
         style={{
           backgroundImage: "linear-gradient(180deg, oklch(0.60 0.20 275 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.60 0.20 275 / 0.03) 100%)",
@@ -159,7 +159,7 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "spring", damping: 30, stiffness: 280 }}
-              className="w-64 h-full flex flex-col bg-white/40 dark:bg-[oklch(0.155_0.006_300)]/60 backdrop-blur-2xl"
+              className="w-64 h-full flex flex-col bg-white/40 dark:bg-[oklch(0.19_0.008_285)]/70 backdrop-blur-2xl"
               style={{
                 backgroundImage: "linear-gradient(180deg, oklch(0.60 0.20 275 / 0.06) 0%, oklch(0.96 0.005 265 / 0.3) 40%, oklch(0.60 0.20 275 / 0.03) 100%)",
                 boxShadow: "inset 1px 0 0 0 oklch(1 0 0 / 0.15)",
@@ -229,8 +229,8 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
         )}
       </AnimatePresence>
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      {/* Main content — offset for fixed sidebar */}
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-[15.5rem]">
         {/* Top bar — Water morphism frosted glass */}
         <header
           className="sticky top-0 z-30 safe-top border-b border-white/15 dark:border-white/8 bg-white/50 dark:bg-white/5 backdrop-blur-xl"
@@ -299,7 +299,7 @@ export function DashboardShell({ navItems, activeKey, onNavigate, children }: Da
 
       {/* Mobile bottom nav — Water morphism glass */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom bg-white/40 dark:bg-[oklch(0.155_0.006_300)]/60 backdrop-blur-2xl"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom bg-white/40 dark:bg-[oklch(0.19_0.008_285)]/70 backdrop-blur-2xl"
         style={{
           borderTop: "1px solid oklch(1 0 0 / 0.15)",
           boxShadow: "inset 0 1px 0 0 oklch(1 0 0 / 0.15), 0 -4px 20px -4px oklch(0 0 0 / 0.06)",
