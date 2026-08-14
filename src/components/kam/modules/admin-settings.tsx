@@ -50,7 +50,7 @@ export function AdminSettings() {
 
       <div className="grid lg:grid-cols-2 gap-4">
         <GlassCard>
-          <SectionTitle title="School Identity" action={<Shield className="h-4 w-4 text-muted-foreground" />} />
+          <SectionTitle title="School Identity" accent="primary" action={<Shield className="h-4 w-4 text-muted-foreground" />} />
           <div className="space-y-3">
             <div><Label>School Name</Label><Input value={form["school.name"] ?? ""} onChange={(e) => setForm(f => ({ ...f, "school.name": e.target.value }))} className="mt-1 glass-input" /></div>
             <div><Label>Tagline</Label><Input value={form["school.tagline"] ?? ""} onChange={(e) => setForm(f => ({ ...f, "school.tagline": e.target.value }))} className="mt-1 glass-input" /></div>
@@ -68,7 +68,7 @@ export function AdminSettings() {
 
         <div className="space-y-4">
           <GlassCard>
-            <SectionTitle title="Attendance" action={<Camera className="h-4 w-4 text-muted-foreground" />} />
+            <SectionTitle title="Attendance" accent="success" action={<Camera className="h-4 w-4 text-muted-foreground" />} />
             <div className="space-y-3">
               <div><Label>Attendance Threshold (%)</Label><Input type="number" value={form["attendance.threshold"] ?? "75"} onChange={(e) => setForm(f => ({ ...f, "attendance.threshold": e.target.value }))} className="mt-1 glass-input" /></div>
               <div className="flex items-center justify-between rounded-xl glass-soft p-3">
@@ -86,7 +86,7 @@ export function AdminSettings() {
           </GlassCard>
 
           <GlassCard>
-            <SectionTitle title="Notifications" action={<Bell className="h-4 w-4 text-muted-foreground" />} />
+            <SectionTitle title="Notifications" accent="warning" action={<Bell className="h-4 w-4 text-muted-foreground" />} />
             <div className="space-y-2">
               {[
                 { key: "notification.newQuiz", label: "New Quiz", icon: BookOpen },
@@ -107,7 +107,7 @@ export function AdminSettings() {
       </div>
 
       <GlassCard>
-        <SectionTitle title="Grading Rules" action={<Award className="h-4 w-4 text-muted-foreground" />} />
+        <SectionTitle title="Grading Rules" accent="info" action={<Award className="h-4 w-4 text-muted-foreground" />} />
         <p className="text-xs text-muted-foreground mb-3">Configure grade brackets. Students below 40% are marked as Fail by default.</p>
         <div className="space-y-2">
           {gradeRules.map((r, i) => (

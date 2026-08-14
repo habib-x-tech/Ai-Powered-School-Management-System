@@ -65,19 +65,19 @@ export function AdminResults() {
             {resultsData.items.length === 0 ? <EmptyState title="No results recorded" /> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="text-left text-xs text-muted-foreground border-b border-border/40">
-                    <th className="py-2">Rank</th><th>Roll</th><th>Name</th><th className="text-right">Marks</th><th className="text-right">%</th><th>Grade</th><th>Status</th>
+                  <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border/60">
+                    <th className="py-2.5 px-2">Rank</th><th className="px-2">Roll</th><th className="px-2">Name</th><th className="px-2 text-right">Marks</th><th className="px-2 text-right">%</th><th className="px-2">Grade</th><th className="px-2">Status</th>
                   </tr></thead>
                   <tbody>
-                    {resultsData.items.map(r => (
-                      <tr key={r.id} className="border-b border-border/20">
-                        <td className="py-2 font-mono">#{r.rank ?? "—"}</td>
-                        <td className="font-mono text-xs">{r.rollNumber}</td>
-                        <td className="font-medium">{r.studentName}</td>
-                        <td className="text-right">{r.totalMarks}/{r.maxMarks}</td>
-                        <td className="text-right font-bold">{r.percentage}%</td>
-                        <td>{r.grade}</td>
-                        <td><StatusBadge status={r.status} /></td>
+                    {resultsData.items.map((r, i) => (
+                      <tr key={r.id} className={`border-b border-border/30 hover:bg-indigo-500/8 dark:hover:bg-indigo-500/10 transition-colors ${i % 2 === 1 ? "bg-muted/30 dark:bg-white/3" : ""}`}>
+                        <td className="py-2.5 px-2 font-mono">#{r.rank ?? "—"}</td>
+                        <td className="px-2 font-mono text-xs">{r.rollNumber}</td>
+                        <td className="px-2 font-medium">{r.studentName}</td>
+                        <td className="px-2 text-right tabular-nums">{r.totalMarks}/{r.maxMarks}</td>
+                        <td className="px-2 text-right font-bold tabular-nums">{r.percentage}%</td>
+                        <td className="px-2">{r.grade}</td>
+                        <td className="px-2"><StatusBadge status={r.status} /></td>
                       </tr>
                     ))}
                   </tbody>

@@ -72,14 +72,14 @@ export function AdminReports() {
          !data || data.items.length === 0 ? <EmptyState title="No data" /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted-foreground border-b border-border/40">
-                {Object.keys(data.items[0]).slice(0, 6).map(k => <th key={k} className="py-2 capitalize">{k.replace(/([A-Z])/g, " $1")}</th>)}
+              <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border/60">
+                {Object.keys(data.items[0]).slice(0, 6).map(k => <th key={k} className="py-2.5 px-2 capitalize">{k.replace(/([A-Z])/g, " $1")}</th>)}
               </tr></thead>
               <tbody>
                 {data.items.slice(0, 50).map((it, i) => (
-                  <tr key={i} className="border-b border-border/20">
+                  <tr key={i} className={`border-b border-border/30 hover:bg-indigo-500/8 dark:hover:bg-indigo-500/10 transition-colors ${i % 2 === 1 ? "bg-muted/30 dark:bg-white/3" : ""}`}>
                     {Object.keys(data.items[0]).slice(0, 6).map(k => (
-                      <td key={k} className="py-2 text-xs">{String(it[k] ?? "—")}</td>
+                      <td key={k} className="py-2.5 px-2 text-xs">{String(it[k] ?? "—")}</td>
                     ))}
                   </tr>
                 ))}

@@ -156,10 +156,21 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 }
 
 // ---------- Section Title ----------
-export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
+// Premium section header with colored accent bar
+export function SectionTitle({ title, action, accent = "primary" }: { title: string; action?: ReactNode; accent?: "primary" | "success" | "warning" | "danger" | "info" }) {
+  const barColor = {
+    primary: "bg-indigo-500",
+    success: "bg-emerald-500",
+    warning: "bg-amber-500",
+    danger: "bg-rose-500",
+    info: "bg-sky-500",
+  }[accent];
   return (
     <div className="flex items-center justify-between mb-3">
-      <h2 className="text-[0.95rem] font-semibold tracking-tight">{title}</h2>
+      <div className="flex items-center gap-2.5">
+        <span className={cn("h-4 w-1 rounded-full", barColor)} />
+        <h2 className="text-[0.95rem] font-semibold tracking-tight">{title}</h2>
+      </div>
       {action}
     </div>
   );

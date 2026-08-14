@@ -134,18 +134,18 @@ export function AdminStudents() {
          !data || data.items.length === 0 ? <EmptyState title="No students found" /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted-foreground border-b border-border/40">
-                <th className="py-2">Roll</th><th>Name</th><th>Class</th><th>Admission</th><th>Guardian</th><th>Contact</th>
+              <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border/60">
+                <th className="py-2.5 px-2">Roll</th><th className="px-2">Name</th><th className="px-2">Class</th><th className="px-2">Admission</th><th className="px-2">Guardian</th><th className="px-2">Contact</th>
               </tr></thead>
               <tbody>
-                {data.items.map(s => (
-                  <tr key={s.id} className="border-b border-border/20 hover:bg-muted/20">
-                    <td className="py-2 font-mono text-xs">{s.rollNumber}</td>
-                    <td className="font-medium">{s.profile.name}</td>
-                    <td className="text-xs">{s.className}{s.sectionName ? `/${s.sectionName}` : ""}</td>
-                    <td className="font-mono text-xs">{s.admissionNo}</td>
-                    <td className="text-xs">{s.guardianName ?? "—"}</td>
-                    <td className="text-xs text-muted-foreground">{s.guardianPhone ?? s.profile.phone ?? "—"}</td>
+                {data.items.map((s, i) => (
+                  <tr key={s.id} className={`border-b border-border/30 hover:bg-indigo-500/8 dark:hover:bg-indigo-500/10 transition-colors ${i % 2 === 1 ? "bg-muted/30 dark:bg-white/3" : ""}`}>
+                    <td className="py-2.5 px-2 font-mono text-xs">{s.rollNumber}</td>
+                    <td className="px-2 font-medium">{s.profile.name}</td>
+                    <td className="px-2 text-xs">{s.className}{s.sectionName ? `/${s.sectionName}` : ""}</td>
+                    <td className="px-2 font-mono text-xs">{s.admissionNo}</td>
+                    <td className="px-2 text-xs">{s.guardianName ?? "—"}</td>
+                    <td className="px-2 text-xs text-muted-foreground">{s.guardianPhone ?? s.profile.phone ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -88,18 +88,18 @@ export function AdminAttendance() {
          !data || data.items.length === 0 ? <EmptyState title="No records" /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted-foreground border-b border-border/40">
-                <th className="py-2">Roll</th><th>Name</th><th>Section</th><th className="text-right">Present/Total</th><th>Progress</th><th className="text-right">%</th>
+              <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border/60">
+                <th className="py-2.5 px-2">Roll</th><th className="px-2">Name</th><th className="px-2">Section</th><th className="px-2 text-right">Present/Total</th><th className="px-2">Progress</th><th className="px-2 text-right">%</th>
               </tr></thead>
               <tbody>
-                {data.items.map(it => (
-                  <tr key={it.id} className="border-b border-border/20">
-                    <td className="py-2 font-mono text-xs">{it.rollNumber}</td>
-                    <td className="font-medium">{it.name}</td>
-                    <td className="text-xs">{it.section ?? "—"}</td>
-                    <td className="text-right text-xs">{it.present}/{it.total}</td>
-                    <td className="w-32"><div className="h-1.5 bg-muted rounded-full overflow-hidden"><div className={`h-full ${it.percentage >= 75 ? "bg-emerald-500" : it.percentage >= 50 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${it.percentage}%` }} /></div></td>
-                    <td className={`text-right font-bold ${it.percentage >= 75 ? "text-emerald-500" : it.percentage >= 50 ? "text-amber-500" : "text-rose-500"}`}>{it.percentage}%</td>
+                {data.items.map((it, i) => (
+                  <tr key={it.id} className={`border-b border-border/30 hover:bg-indigo-500/8 dark:hover:bg-indigo-500/10 transition-colors ${i % 2 === 1 ? "bg-muted/30 dark:bg-white/3" : ""}`}>
+                    <td className="py-2.5 px-2 font-mono text-xs">{it.rollNumber}</td>
+                    <td className="px-2 font-medium">{it.name}</td>
+                    <td className="px-2 text-xs">{it.section ?? "—"}</td>
+                    <td className="px-2 text-right text-xs tabular-nums">{it.present}/{it.total}</td>
+                    <td className="px-2 w-32"><div className="h-1.5 bg-muted rounded-full overflow-hidden"><div className={`h-full ${it.percentage >= 75 ? "bg-emerald-500" : it.percentage >= 50 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${it.percentage}%` }} /></div></td>
+                    <td className={`px-2 text-right font-bold tabular-nums ${it.percentage >= 75 ? "text-emerald-500" : it.percentage >= 50 ? "text-amber-500" : "text-rose-500"}`}>{it.percentage}%</td>
                   </tr>
                 ))}
               </tbody>

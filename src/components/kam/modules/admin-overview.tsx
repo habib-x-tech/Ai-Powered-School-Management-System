@@ -144,17 +144,17 @@ export function AdminOverview({ onNavigate }: { onNavigate: (k: string) => void 
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted-foreground border-b border-border/40">
-                <th className="py-2">Class</th><th>Teacher</th><th>Date</th><th>Method</th><th className="text-right">Attendance</th>
+              <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border/60">
+                <th className="py-2.5 px-2">Class</th><th className="px-2">Teacher</th><th className="px-2">Date</th><th className="px-2">Method</th><th className="px-2 text-right">Attendance</th>
               </tr></thead>
               <tbody>
-                {data.recentAttendance.map(s => (
-                  <tr key={s.id} className="border-b border-border/20">
-                    <td className="py-2 font-medium">Class {s.className}</td>
-                    <td className="text-xs">{s.teacherName}</td>
-                    <td className="text-xs">{new Date(s.date).toLocaleDateString()}</td>
-                    <td><StatusBadge status={s.method === "manual" ? "active" : "in-review"} /></td>
-                    <td className="text-right text-xs font-medium">{s.presentCount}/{s.totalCount}</td>
+                {data.recentAttendance.map((s, i) => (
+                  <tr key={s.id} className={`border-b border-border/30 hover:bg-indigo-500/8 dark:hover:bg-indigo-500/10 transition-colors ${i % 2 === 1 ? "bg-muted/30 dark:bg-white/3" : ""}`}>
+                    <td className="py-2.5 px-2 font-medium">Class {s.className}</td>
+                    <td className="px-2 text-xs">{s.teacherName}</td>
+                    <td className="px-2 text-xs">{new Date(s.date).toLocaleDateString()}</td>
+                    <td className="px-2"><StatusBadge status={s.method === "manual" ? "active" : "in-review"} /></td>
+                    <td className="px-2 text-right text-xs font-medium tabular-nums">{s.presentCount}/{s.totalCount}</td>
                   </tr>
                 ))}
               </tbody>
