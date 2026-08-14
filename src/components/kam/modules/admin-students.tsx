@@ -108,20 +108,20 @@ export function AdminStudents() {
         }
       />
 
-      <GlassCard>
+      <GlassCard className="bg-sky-50/30 dark:bg-sky-500/5">
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-muted-foreground">Class Filter</label>
+            <label className="text-[11px] font-medium text-muted-foreground">Class Filter</label>
             <Select value={classId} onValueChange={setClassId}>
-              <SelectTrigger className="mt-1 glass-input"><SelectValue placeholder="All classes" /></SelectTrigger>
+              <SelectTrigger className="mt-1 glass-input h-9"><SelectValue placeholder="All classes" /></SelectTrigger>
               <SelectContent>{classData?.items.map(c => <SelectItem key={c.id} value={c.id}>Class {c.name} ({c.studentCount})</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Search</label>
+            <label className="text-[11px] font-medium text-muted-foreground">Search</label>
             <div className="relative mt-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, roll, admission…" className="glass-input pl-9" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, roll, admission…" className="glass-input pl-9 h-9" />
             </div>
           </div>
         </div>

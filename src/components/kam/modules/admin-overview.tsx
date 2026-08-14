@@ -52,13 +52,13 @@ export function AdminOverview({ onNavigate }: { onNavigate: (k: string) => void 
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="animate-spring-in stagger-1"><StatCard label="Total Students" value={data.stats.totalStudents} icon={<Users className="h-4 w-4" />} accent="info" /></div>
-        <div className="animate-spring-in stagger-2"><StatCard label="Total Teachers" value={data.stats.totalTeachers} icon={<GraduationCap className="h-4 w-4" />} accent="success" /></div>
-        <div className="animate-spring-in stagger-3"><StatCard label="Total Classes" value={data.stats.totalClasses} icon={<BookOpen className="h-4 w-4" />} /></div>
-        <div className="animate-spring-in stagger-4"><StatCard label="Today's Attendance" value={data.stats.todayAttendance === 0 ? "—" : `${data.stats.todayAttendance}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.todayAttendance === 0 ? "default" : (data.stats.todayAttendance >= 75 ? "success" : "warning")} /></div>
-        <div className="animate-spring-in stagger-1"><StatCard label="Upcoming Exams" value={data.stats.upcomingExams} icon={<Award className="h-4 w-4" />} accent="default" /></div>
-        <div className="animate-spring-in stagger-2"><StatCard label="Pending Answer Sheets" value={data.stats.pendingAnswerSheets} icon={<FileText className="h-4 w-4" />} accent={data.stats.pendingAnswerSheets > 0 ? "warning" : "success"} /></div>
-        <div className="animate-spring-in stagger-3"><StatCard label="Syllabus Progress" value={`${data.stats.syllabusProgress}%`} icon={<BookMarked className="h-4 w-4" />} accent={data.stats.syllabusProgress >= 75 ? "success" : "default"} /></div>
-        <div className="animate-spring-in stagger-4"><StatCard label="Average Performance" value={`${data.stats.averagePerformance}%`} icon={<TrendingUp className="h-4 w-4" />} accent="info" /></div>
+        <div className="animate-spring-in stagger-2"><StatCard label="Total Teachers" value={data.stats.totalTeachers} icon={<GraduationCap className="h-4 w-4" />} accent="violet" /></div>
+        <div className="animate-spring-in stagger-3"><StatCard label="Total Classes" value={data.stats.totalClasses} icon={<BookOpen className="h-4 w-4" />} accent="warning" /></div>
+        <div className="animate-spring-in stagger-4"><StatCard label="Today's Attendance" value={data.stats.todayAttendance === 0 ? "—" : `${data.stats.todayAttendance}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.todayAttendance === 0 ? "default" : (data.stats.todayAttendance >= 75 ? "success" : "danger")} /></div>
+        <div className="animate-spring-in stagger-1"><StatCard label="Upcoming Exams" value={data.stats.upcomingExams} icon={<Award className="h-4 w-4" />} accent="violet" /></div>
+        <div className="animate-spring-in stagger-2"><StatCard label="Pending Sheets" value={data.stats.pendingAnswerSheets} icon={<FileText className="h-4 w-4" />} accent={data.stats.pendingAnswerSheets > 0 ? "danger" : "success"} /></div>
+        <div className="animate-spring-in stagger-3"><StatCard label="Syllabus Progress" value={`${data.stats.syllabusProgress}%`} icon={<BookMarked className="h-4 w-4" />} accent="warning" /></div>
+        <div className="animate-spring-in stagger-4"><StatCard label="Avg Performance" value={data.stats.averagePerformance === 0 ? "—" : `${data.stats.averagePerformance}%`} icon={<TrendingUp className="h-4 w-4" />} accent="info" /></div>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4">

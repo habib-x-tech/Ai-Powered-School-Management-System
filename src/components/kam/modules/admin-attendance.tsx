@@ -32,22 +32,22 @@ export function AdminAttendance() {
     <div className="space-y-6">
       <PageHeader title="Attendance Reports" subtitle="Class-wise attendance with low-attendance alerts." />
 
-      <GlassCard>
+      <GlassCard className="bg-emerald-50/30 dark:bg-emerald-500/5">
         <div className="grid sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-xs text-muted-foreground">Class</label>
+            <label className="text-[11px] font-medium text-muted-foreground">Class</label>
             <Select value={classId} onValueChange={setClassId}>
-              <SelectTrigger className="mt-1 glass-input"><SelectValue placeholder="All classes" /></SelectTrigger>
+              <SelectTrigger className="mt-1 glass-input h-9"><SelectValue placeholder="All classes" /></SelectTrigger>
               <SelectContent>{classData?.items.map(c => <SelectItem key={c.id} value={c.id}>Class {c.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">From</label>
-            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="mt-1 w-full glass-input rounded-xl px-3 py-2 text-sm" />
+            <label className="text-[11px] font-medium text-muted-foreground">From</label>
+            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="mt-1 w-full glass-input rounded-xl px-3 py-2 text-sm h-9" />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">To</label>
-            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 w-full glass-input rounded-xl px-3 py-2 text-sm" />
+            <label className="text-[11px] font-medium text-muted-foreground">To</label>
+            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 w-full glass-input rounded-xl px-3 py-2 text-sm h-9" />
           </div>
         </div>
         {data && data.items.length > 0 && (
@@ -76,9 +76,9 @@ export function AdminAttendance() {
       )}
 
       <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Records" value={data?.items.length ?? 0} icon={<Users className="h-4 w-4" />} />
-        <StatCard label="Avg Attendance" value={`${data?.items.length ? Math.round(data.items.reduce((s, x) => s + x.percentage, 0) / data.items.length) : 0}%`} icon={<CalendarCheck className="h-4 w-4" />} accent="success" />
-        <StatCard label="Below Threshold" value={lowAttendance.length} icon={<AlertTriangle className="h-4 w-4" />} accent={lowAttendance.length > 0 ? "warning" : "success"} />
+        <StatCard label="Records" value={data?.items.length ?? 0} icon={<Users className="h-4 w-4" />} accent="info" />
+        <StatCard label="Avg Attendance" value={data && data.items.length > 0 ? `${Math.round(data.items.reduce((s, x) => s + (x.percentage || 0), 0) / data.items.length)}%` : "—"} icon={<CalendarCheck className="h-4 w-4" />} accent="success" />
+        <StatCard label="Below Threshold" value={lowAttendance.length} icon={<AlertTriangle className="h-4 w-4" />} accent={lowAttendance.length > 0 ? "danger" : "success"} />
       </div>
 
       <GlassCard>
