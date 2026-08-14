@@ -82,40 +82,59 @@
 }
 
 /* ===================================================================
-   DARK MODE
+   DARK MODE — High contrast, true black background, elevated cards
    =================================================================== */
 .dark {
-  --background: oklch(0.13 0.015 270);
-  --foreground: oklch(0.97 0.005 270);
-  --card: oklch(0.19 0.02 270 / 92%);
-  --card-foreground: oklch(0.97 0.005 270);
-  --popover: oklch(0.2 0.025 270 / 98%);
-  --popover-foreground: oklch(0.97 0.005 270);
-  --primary: oklch(0.68 0.2 270);
-  --primary-foreground: oklch(0.12 0.02 270);
-  --secondary: oklch(0.26 0.018 270);
+  /* Background — true near-black for maximum card separation */
+  --background: oklch(0.10 0.012 270);
+  --foreground: oklch(0.98 0.005 270);
+
+  /* Cards — clearly elevated (lighter than background) for strong separation */
+  --card: oklch(0.16 0.015 270 / 96%);
+  --card-foreground: oklch(0.98 0.005 270);
+  --popover: oklch(0.17 0.018 270 / 100%);
+  --popover-foreground: oklch(0.98 0.005 270);
+
+  /* Primary — brighter indigo for dark backgrounds */
+  --primary: oklch(0.72 0.19 270);
+  --primary-foreground: oklch(0.10 0.012 270);
+
+  /* Secondary — elevated surface */
+  --secondary: oklch(0.20 0.015 270);
   --secondary-foreground: oklch(0.95 0.005 270);
-  --muted: oklch(0.24 0.015 270);
-  --muted-foreground: oklch(0.72 0.012 270);
-  --accent: oklch(0.42 0.12 290 / 60%);
-  --accent-foreground: oklch(0.97 0.005 270);
-  --destructive: oklch(0.7 0.22 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.68 0.2 270);
-  --chart-1: oklch(0.68 0.2 270);
-  --chart-2: oklch(0.72 0.18 165);
+
+  /* Muted — HIGH CONTRAST secondary text (was 0.72, now 0.82) */
+  --muted: oklch(0.18 0.012 270);
+  --muted-foreground: oklch(0.82 0.012 270);
+
+  /* Accent */
+  --accent: oklch(0.30 0.10 290 / 70%);
+  --accent-foreground: oklch(0.98 0.005 270);
+
+  /* Destructive */
+  --destructive: oklch(0.72 0.22 25);
+
+  /* Borders — MUCH stronger (was 10%, now 18%) */
+  --border: oklch(1 0 0 / 18%);
+  --input: oklch(1 0 0 / 20%);
+  --ring: oklch(0.72 0.19 270);
+
+  /* Chart palette — brighter for dark backgrounds */
+  --chart-1: oklch(0.72 0.19 270);
+  --chart-2: oklch(0.75 0.18 165);
   --chart-3: oklch(0.82 0.15 75);
-  --chart-4: oklch(0.7 0.22 350);
-  --chart-5: oklch(0.75 0.18 145);
-  --sidebar: oklch(0.16 0.015 270 / 95%);
-  --sidebar-foreground: oklch(0.97 0.005 270);
-  --sidebar-primary: oklch(0.68 0.2 270);
-  --sidebar-primary-foreground: oklch(0.12 0.02 270);
-  --sidebar-accent: oklch(0.28 0.03 270);
-  --sidebar-accent-foreground: oklch(0.97 0.005 270);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.68 0.2 270);
+  --chart-4: oklch(0.72 0.22 350);
+  --chart-5: oklch(0.78 0.18 145);
+
+  /* Sidebar — distinct from main background */
+  --sidebar: oklch(0.12 0.012 270 / 100%);
+  --sidebar-foreground: oklch(0.92 0.005 270);
+  --sidebar-primary: oklch(0.72 0.19 270);
+  --sidebar-primary-foreground: oklch(0.10 0.012 270);
+  --sidebar-accent: oklch(0.22 0.02 270);
+  --sidebar-accent-foreground: oklch(0.95 0.005 270);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.72 0.19 270);
 }
 
 @layer base {
@@ -186,8 +205,8 @@
   }
   .dark .glass {
     box-shadow:
-      0 1px 2px 0 oklch(0 0 0 / 0.3),
-      0 1px 0 0 oklch(1 0 0 / 0.05) inset;
+      0 1px 2px 0 oklch(0 0 0 / 0.4),
+      0 1px 0 0 oklch(1 0 0 / 0.08) inset;
   }
   /* Desktop only: add backdrop-blur and stronger depth */
   @media (min-width: 1024px) {
@@ -201,11 +220,11 @@
         0 1px 2px 0 oklch(0.16 0.02 270 / 0.06);
     }
     .dark .glass {
-      background-color: oklch(0.19 0.02 270 / 60%);
+      background-color: oklch(0.17 0.015 270 / 85%);
       box-shadow:
-        0 1px 0 0 oklch(1 0 0 / 0.10) inset,
-        0 4px 12px -2px oklch(0 0 0 / 0.4),
-        0 1px 2px 0 oklch(0 0 0 / 0.3);
+        0 1px 0 0 oklch(1 0 0 / 0.12) inset,
+        0 4px 16px -2px oklch(0 0 0 / 0.5),
+        0 1px 2px 0 oklch(0 0 0 / 0.4);
     }
   }
 
@@ -221,18 +240,19 @@
   }
   .dark .glass-strong {
     box-shadow:
-      0 1px 0 0 oklch(1 0 0 / 0.08) inset,
-      0 8px 24px -4px oklch(0 0 0 / 0.6),
-      0 2px 6px -2px oklch(0 0 0 / 0.35);
+      0 1px 0 0 oklch(1 0 0 / 0.12) inset,
+      0 8px 28px -4px oklch(0 0 0 / 0.7),
+      0 2px 8px -2px oklch(0 0 0 / 0.4);
   }
 
   /* Soft glass — nested elements (no blur on mobile) */
   .glass-soft {
-    @apply bg-card/60 border border-border/40 rounded-[0.75rem];
+    @apply bg-card/70 border border-border/50 rounded-[0.75rem];
     box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.4) inset;
   }
   .dark .glass-soft {
-    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.05) inset;
+    @apply bg-white/8 border-white/12;
+    box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.08) inset;
   }
   @media (min-width: 1024px) {
     .glass-soft {
@@ -354,8 +374,8 @@
   }
   .dark .ios-tile {
     box-shadow:
-      0 1px 2px 0 oklch(0 0 0 / 0.3),
-      0 1px 0 0 oklch(1 0 0 / 0.05) inset;
+      0 1px 2px 0 oklch(0 0 0 / 0.4),
+      0 1px 0 0 oklch(1 0 0 / 0.08) inset;
   }
   @media (min-width: 1024px) {
     .ios-tile {
@@ -367,10 +387,10 @@
         0 4px 10px -2px oklch(0.16 0.02 270 / 0.08);
     }
     .dark .ios-tile {
-      background-color: oklch(0.19 0.02 270 / 55%);
+      background-color: oklch(0.17 0.015 270 / 85%);
       box-shadow:
-        0 1px 0 0 oklch(1 0 0 / 0.08) inset,
-        0 4px 10px -2px oklch(0 0 0 / 0.35);
+        0 1px 0 0 oklch(1 0 0 / 0.12) inset,
+        0 4px 14px -2px oklch(0 0 0 / 0.5);
     }
   }
 

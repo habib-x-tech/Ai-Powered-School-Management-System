@@ -110,7 +110,7 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
-                        <p className="text-sm font-bold">{r.percentage}%</p>
+                        <p className="text-sm font-bold tabular-nums">{Math.round(r.percentage)}%</p>
                         <p className="text-[10px] text-muted-foreground">Grade {r.grade}{r.rank ? ` • Rank ${r.rank}` : ""}</p>
                       </div>
                       <StatusBadge status={r.status} />

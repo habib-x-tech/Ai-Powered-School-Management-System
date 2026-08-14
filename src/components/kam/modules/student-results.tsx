@@ -35,7 +35,7 @@ export function StudentResults() {
         <p><strong>Type:</strong> ${r.examType.replace("-", " ")} &nbsp;|&nbsp; <strong>Status:</strong> ${r.status.toUpperCase()} &nbsp;|&nbsp; ${r.rank ? `<strong>Rank:</strong> ${r.rank}` : ""}</p>
         <table><thead><tr><th>Subject</th><th style="text-align:right">Marks</th><th style="text-align:right">Max</th><th style="text-align:center">Grade</th></tr></thead>
         <tbody>${rows}</tbody>
-        <tfoot><tr><td style="padding:10px;font-weight:bold">Total</td><td style="padding:10px;text-align:right;font-weight:bold">${r.totalMarks}</td><td style="padding:10px;text-align:right;font-weight:bold">${r.maxMarks}</td><td style="padding:10px;text-align:center;font-weight:bold">${r.grade} (${r.percentage}%)</td></tr></tfoot>
+        <tfoot><tr><td style="padding:10px;font-weight:bold">Total</td><td style="padding:10px;text-align:right;font-weight:bold">${r.totalMarks}</td><td style="padding:10px;text-align:right;font-weight:bold">${r.maxMarks}</td><td style="padding:10px;text-align:center;font-weight:bold">${r.grade} (${Math.round(r.percentage)}%)</td></tr></tfoot>
         </table>
         ${r.remarks ? `<p style="margin-top:24px"><strong>Remarks:</strong> ${r.remarks}</p>` : ""}
         <p style="margin-top:60px;color:#999;font-size:12px">Generated on ${new Date().toLocaleString()} • Kaliachak Abasik Mission Smart School Portal</p>
@@ -81,7 +81,7 @@ export function StudentResults() {
                 </div>
                 <div className="glass-soft rounded-xl p-3">
                   <p className="text-[10px] text-muted-foreground uppercase">Percentage</p>
-                  <p className="text-lg font-bold">{r.percentage}%</p>
+                  <p className="text-lg font-bold tabular-nums">{Math.round(r.percentage)}%</p>
                 </div>
                 <div className="glass-soft rounded-xl p-3">
                   <p className="text-[10px] text-muted-foreground uppercase">Grade</p>
