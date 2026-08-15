@@ -2,7 +2,7 @@
 import { useApi, apiPost, apiDelete } from "@/hooks/use-api";
 import { GlassCard, PageHeader, EmptyState, LoadingState, StatusBadge, SectionTitle } from "@/components/kam/primitives";
 import { Button } from "@/components/ui/button";
-import { Send, Trash2, BookOpen } from "lucide-react";
+import { Send, Trash2, BookOpen, Bell } from "lucide-react";
 import { toast } from "sonner";
 
 interface QuizItem { id: string; title: string; subjectName: string | null; className: string | null; duration: number; totalMarks: number; status: string; questionCount: number; attempts: number }
@@ -26,7 +26,7 @@ export function AdminQuizzes() {
       <PageHeader title="All Quizzes" subtitle="School-wide quiz management." />
       {loading ? <LoadingState label="Loading…" rows={4} /> :
        error ? <EmptyState title="Failed to load" description={error} /> :
-       !data || data.items.length === 0 ? <GlassCard><EmptyState title="No quizzes" /></GlassCard> : (
+       !data || data.items.length === 0 ? <GlassCard className="bg-violet-50/20 dark:bg-violet-500/3"><EmptyState icon={<BookOpen className="h-6 w-6" />} title="No quizzes yet" description="Published quizzes will appear here." /></GlassCard> : (
         <GlassCard>
           <SectionTitle title={`${data.items.length} Quizzes`} />
           <div className="overflow-x-auto">

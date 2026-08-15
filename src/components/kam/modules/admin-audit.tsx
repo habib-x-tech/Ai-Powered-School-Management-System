@@ -47,7 +47,7 @@ export function AdminAudit() {
     <div className="space-y-6">
       <PageHeader title="Audit Log" subtitle="Track all sensitive actions across the portal." />
 
-      <GlassCard>
+      <GlassCard className="bg-violet-50/30 dark:bg-violet-500/5">
         <div className="grid sm:grid-cols-3 gap-3">
           <div>
             <label className="text-xs text-muted-foreground">Action</label>

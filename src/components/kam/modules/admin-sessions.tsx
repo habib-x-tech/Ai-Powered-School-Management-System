@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Loader2, Calendar } from "lucide-react";
+import { Plus, Loader2, Calendar, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 
 interface Session { id: string; name: string; startDate: string; endDate: string; isActive: boolean }
@@ -58,7 +58,7 @@ export function AdminSessions() {
 
       {loading ? <LoadingState label="Loading sessions…" /> :
        error ? <EmptyState title="Failed to load" description={error} /> :
-       !data || data.items.length === 0 ? <GlassCard><EmptyState title="No sessions" /></GlassCard> : (
+       !data || data.items.length === 0 ? <GlassCard className="bg-amber-50/20 dark:bg-amber-500/3"><EmptyState icon={<CalendarDays className="h-6 w-6" />} title="No sessions" description="Create an academic session to get started." /></GlassCard> : (
         <div className="space-y-3">
           {data.items.map(s => (
             <GlassCard key={s.id}>

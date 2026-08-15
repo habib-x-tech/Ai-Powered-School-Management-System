@@ -33,12 +33,12 @@ export function AdminResults() {
     <div className="space-y-6">
       <PageHeader title="Results" subtitle="Publish or unpublish exam results across the school." />
 
-      <GlassCard>
+      <GlassCard className="bg-violet-50/30 dark:bg-violet-500/5">
         <div className="grid sm:grid-cols-2 gap-3 items-end">
           <div>
-            <label className="text-xs text-muted-foreground">Exam</label>
+            <label className="text-[11px] font-medium text-muted-foreground">Exam</label>
             <Select value={examId} onValueChange={setExamId}>
-              <SelectTrigger className="mt-1 glass-input"><SelectValue placeholder="Select exam" /></SelectTrigger>
+              <SelectTrigger className="mt-1 glass-input h-9"><SelectValue placeholder="Select exam" /></SelectTrigger>
               <SelectContent>{examData?.items.map(e => <SelectItem key={e.id} value={e.id}>{e.name} (Class {e.className})</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -88,7 +88,15 @@ export function AdminResults() {
         </>
       )}
 
-      {!examId && <GlassCard><EmptyState title="Select an exam to view results" /></GlassCard>}
+      {!examId && (
+        <GlassCard className="bg-violet-50/20 dark:bg-violet-500/3">
+          <EmptyState
+            icon={<Award className="h-6 w-6" />}
+            title="Select an exam to view results"
+            description="Choose an exam from the dropdown above to see student scores, grades, and rankings."
+          />
+        </GlassCard>
+      )}
     </div>
   );
 }

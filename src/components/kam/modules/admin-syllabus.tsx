@@ -2,7 +2,7 @@
 import { useApi } from "@/hooks/use-api";
 import { GlassCard, PageHeader, EmptyState, LoadingState, ProgressBar, SectionTitle, StatCard } from "@/components/kam/primitives";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BookOpen, CheckCircle2, Clock } from "lucide-react";
+import { BookOpen, CheckCircle2, Clock, BookMarked } from "lucide-react";
 import { useState } from "react";
 import type { ClassView } from "@/types";
 

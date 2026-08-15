@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, Pin, Send, Loader2 } from "lucide-react";
+import { Plus, Trash2, Pin, Send, Loader2, Bell } from "lucide-react";
 import { toast } from "sonner";
 import type { ClassView } from "@/types";
 
@@ -81,7 +81,7 @@ export function AdminNotices() {
 
       {loading ? <LoadingState label="Loading…" rows={4} /> :
        error ? <EmptyState title="Failed to load" description={error} /> :
-       !data || data.items.length === 0 ? <GlassCard><EmptyState title="No notices" /></GlassCard> : (
+       !data || data.items.length === 0 ? <GlassCard className="bg-amber-50/20 dark:bg-amber-500/3"><EmptyState icon={<Bell className="h-6 w-6" />} title="No notices" description="Create a notice to announce to students and teachers." /></GlassCard> : (
         <div className="space-y-3">
           {data.items.map(n => (
             <GlassCard key={n.id}>

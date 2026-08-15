@@ -30,7 +30,7 @@ export function AdminReports() {
     <div className="space-y-6">
       <PageHeader title="Reports & Analytics" subtitle="School-wide insights with CSV export." />
 
-      <GlassCard>
+      <GlassCard className="bg-sky-50/30 dark:bg-sky-500/5">
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs text-muted-foreground">Report Type</label>

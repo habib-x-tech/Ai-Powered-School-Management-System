@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Loader2, Send } from "lucide-react";
+import { Plus, Loader2, Send, Award } from "lucide-react";
 import { toast } from "sonner";
 import type { ClassView, ExamView } from "@/types";
 
@@ -81,7 +81,7 @@ export function AdminExams() {
 
       {loading ? <LoadingState label="Loading exams…" /> :
        error ? <EmptyState title="Failed to load" description={error} /> :
-       !data || data.items.length === 0 ? <GlassCard><EmptyState title="No exams" /></GlassCard> : (
+       !data || data.items.length === 0 ? <GlassCard className="bg-violet-50/20 dark:bg-violet-500/3"><EmptyState icon={<Award className="h-6 w-6" />} title="No exams yet" description="Create a new exam to get started." /></GlassCard> : (
         <div className="space-y-3">
           {data.items.map(e => (
             <GlassCard key={e.id}>

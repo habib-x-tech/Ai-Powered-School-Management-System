@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 
   const classes = await db.class.findMany({
     include: {
-      sections: true,
+      sections: { orderBy: { name: "asc" } },
       _count: { select: { students: true } },
       teacher: { include: { profile: true } },
     },
