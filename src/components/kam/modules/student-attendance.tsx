@@ -57,7 +57,7 @@ export function StudentAttendance() {
 
       {/* Summary stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Attendance" value={`${data.percentage}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.total === 0 ? "default" : (data.percentage >= 75 ? "success" : "danger")} change={data.total > 0 ? `${data.present}/${data.total} days` : undefined} />
+        <StatCard label="Attendance" value={`${data.percentage}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.total === 0 ? "info" : (data.percentage >= 75 ? "success" : "danger")} change={data.total > 0 ? `${data.present}/${data.total} days` : undefined} />
         <StatCard label="Present" value={data.present} icon={<CheckCircle2 className="h-4 w-4" />} accent="success" />
         <StatCard label="Absent" value={data.absent} icon={<XCircle className="h-4 w-4" />} accent="danger" />
         <StatCard label="Late" value={data.late} icon={<Clock className="h-4 w-4" />} accent="warning" />

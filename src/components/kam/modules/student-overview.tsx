@@ -25,21 +25,44 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
 
   return (
     <div className="space-y-6">
-      {/* Welcome */}
+      {/* Welcome — highlighted banner with avatar */}
       <div className="animate-fade-in">
-        <GlassCard className="relative overflow-hidden">
-          <div className="hidden lg:block absolute -top-16 -right-16 h-40 w-40 rounded-full bg-primary/15 blur-3xl pointer-events-none" aria-hidden="true" />
-          <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <p className="text-xs text-muted-foreground">Welcome back,</p>
-              <h2 className="text-2xl font-bold">{data.student.name}</h2>
-              <p className="text-sm text-muted-foreground mt-0.5">
+        <div
+          className="relative overflow-hidden rounded-[1.25rem] border border-primary/20 p-5 sm:p-6"
+          style={{
+            background: "linear-gradient(135deg, oklch(0.52 0.21 275 / 0.08) 0%, oklch(0.96 0.005 265 / 0.5) 40%, oklch(0.62 0.20 290 / 0.06) 100%)",
+            boxShadow: "0 1px 0 0 oklch(1 0 0 / 0.4) inset, 0 4px 12px -2px oklch(0.15 0.01 260 / 0.06)",
+          }}
+        >
+          {/* Decorative glow */}
+          <div className="hidden lg:block absolute -top-16 -right-16 h-40 w-40 rounded-full bg-primary/12 blur-3xl pointer-events-none" aria-hidden="true" />
+          <div className="relative flex items-center gap-4 sm:gap-5">
+            {/* Avatar with photo option */}
+            <div className="shrink-0">
+              {data.student.photo ? (
+                <img
+                  src={data.student.photo}
+                  alt={data.student.name}
+                  className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl object-cover ring-2 ring-primary/20 shadow-md"
+                />
+              ) : (
+                <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-gradient-to-br from-primary/80 to-primary flex items-center justify-center text-white font-bold text-lg sm:text-xl shadow-md ring-2 ring-primary/20">
+                  {data.student.name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()}
+                </div>
+              )}
+            </div>
+            {/* Name + info — name is bigger now */}
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] text-muted-foreground font-medium">Welcome back,</p>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-0.5">{data.student.name}</h2>
+              <p className="text-sm text-muted-foreground mt-1">
                 Class {data.student.className}{data.student.sectionName ? ` • Sec ${data.student.sectionName}` : ""} • Roll {data.student.rollNumber}
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground">Admission No.</p>
-              <p className="font-mono text-sm font-medium">{data.student.admissionNo}</p>
+            {/* Admission no on the right */}
+            <div className="text-right shrink-0 hidden sm:block">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Admission</p>
+              <p className="font-mono text-sm font-semibold text-foreground mt-0.5">{data.student.admissionNo}</p>
             </div>
           </div>
           {data.stats.attendanceWarning && (
@@ -50,12 +73,12 @@ export function StudentOverview({ onNavigate }: { onNavigate: (k: string) => voi
               </p>
             </div>
           )}
-        </GlassCard>
+        </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="animate-spring-in stagger-1"><StatCard label="Attendance" value={`${data.stats.attendancePct}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.attendancePct >= 75 ? "success" : (data.stats.attendancePct === 0 ? "default" : "warning")} change={`${data.attendance.present}/${data.attendance.total} days`} trend={data.stats.attendancePct >= 75 ? "up" : "neutral"} /></div>
+        <div className="animate-spring-in stagger-1"><StatCard label="Attendance" value={`${data.stats.attendancePct}%`} icon={<CalendarCheck className="h-4 w-4" />} accent={data.stats.attendancePct >= 75 ? "success" : (data.stats.attendancePct === 0 ? "info" : "warning")} change={`${data.attendance.present}/${data.attendance.total} days`} trend={data.stats.attendancePct >= 75 ? "up" : "neutral"} /></div>
         <div className="animate-spring-in stagger-2"><StatCard label="Avg Marks" value={`${data.stats.avgMarks}%`} icon={<GraduationCap className="h-4 w-4" />} accent="info" change="All exams" /></div>
         <div className="animate-spring-in stagger-3"><StatCard label="Quiz Avg" value={`${data.stats.avgQuiz}%`} icon={<BookOpen className="h-4 w-4" />} accent="violet" change={`${data.stats.totalQuizzes} taken`} /></div>
         <div className="animate-spring-in stagger-4"><StatCard label="Syllabus" value={`${data.stats.syllabusPct}%`} icon={<BookMarked className="h-4 w-4" />} accent="warning" change="Completed" /></div>
