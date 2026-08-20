@@ -46,8 +46,8 @@ export function TeacherAttendance() {
   const [detecting, setDetecting] = useState(false);
   const [detectResult, setDetectResult] = useState<DetectResult | null>(null);
 
-  // AI attendance enabled check (placeholder — read from settings later)
-  const [aiEnabled] = useState(false);
+  // AI attendance is now using real @vladmandic/face-api
+  const aiEnabled = true;
 
   useEffect(() => {
     if (data) {
@@ -113,21 +113,20 @@ export function TeacherAttendance() {
         method, imageData, action_type: "detect",
       }) as unknown as DetectResult;
       setDetectResult(res);
-      // Pre-fill statuses based on matches (present), enrolled-but-unmatched (absent)
+      // Pre-fill statuses: matched students = present, all others stay "not-marked"
+      // (teacher must manually mark absent — AI should NOT auto-mark absent)
       const newStatuses: Record<string, { status: string; confidence: number | null }> = {};
-      const matchedIds = new Set<string>();
       for (const m of res.matches) {
         newStatuses[m.studentId] = { status: "present", confidence: m.confidence };
-        matchedIds.add(m.studentId);
       }
-      // For all enrolled students not matched, mark absent
+      // Keep all other students as "not-marked" — teacher decides
       for (const s of data?.students ?? []) {
-        if (!matchedIds.has(s.id)) {
-          newStatuses[s.id] = { status: "absent", confidence: null };
+        if (!newStatuses[s.id]) {
+          newStatuses[s.id] = { status: "not-marked", confidence: null };
         }
       }
       setStatuses(newStatuses);
-      toast.info(`AI detected ${res.matches.length} students (advisory only — please confirm).`);
+      toast.info(`AI detected ${res.matches.length} student(s) (advisory only — please confirm).`);
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -146,7 +145,7 @@ export function TeacherAttendance() {
 
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;

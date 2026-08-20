@@ -237,18 +237,23 @@ export async function POST(req: NextRequest) {
         where: { classId, faceEnrolled: true },
         include: { profile: true, faceProfiles: true },
       });
-      const gallery = await Promise.all(students.flatMap(async s => {
-        const fp = s.faceProfiles[0];
-        if (!fp?.embedding) return [];
-        return [{ studentId: s.id, studentName: s.profile.name, embedding: JSON.parse(fp.embedding) as number[] }];
-      }));
+      // Build gallery using ALL active face profiles per student (not just first)
+      const gallery = students.flatMap(s => {
+        return s.faceProfiles
+          .filter(fp => fp.isActive && fp.embedding)
+          .map(fp => ({
+            studentId: s.id,
+            studentName: s.profile.name,
+            embedding: JSON.parse(fp.embedding) as number[],
+          }));
+      });
       const flat = gallery.flat();
+      console.log(`[Attendance] Detect: gallery has ${flat.length} embeddings from ${students.length} enrolled students`);
       const result = await faceRecognition.processClassroomImage(imageData, flat);
       return Response.json({
         detections: result.detections,
         matches: result.matches,
         unmatched: result.unmatched,
-        // also return enrolled (non-face) students so teacher can manually mark them
         enrolled: students.map(s => ({ id: s.id, name: s.profile.name, rollNumber: s.rollNumber })),
         note: "AI predictions are advisory only — teacher confirmation required before saving.",
       });

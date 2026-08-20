@@ -45,13 +45,9 @@ export async function POST(req: NextRequest) {
         if (!me || me.id !== studentId) return Response.json({ error: "Forbidden" }, { status: 403 });
       }
 
-      const aiEnabled = await isAiAttendanceEnabled();
-      if (!aiEnabled && user.role !== "admin") {
-        return Response.json({ error: "AI attendance is currently disabled by the administrator." }, { status: 403 });
-      }
-
+      // Call real face recognition — detects face, validates single face, generates 128-dim embedding
       const result = await faceRecognition.enrollStudentFace({ studentId, imageData });
-      if (!result.success) return Response.json({ error: result.error ?? "Enrollment failed" }, { status: 500 });
+      if (!result.success) return Response.json({ error: result.error ?? "Enrollment failed" }, { status: 400 });
 
       const profile = await db.faceProfile.create({
         data: {
@@ -63,8 +59,8 @@ export async function POST(req: NextRequest) {
         },
       });
       await db.student.update({ where: { id: studentId }, data: { faceEnrolled: true } });
-      await logAudit({ actorId: user.uid, actorName: user.name, actorRole: user.role, action: "FACE_ENROLLED", entity: "student", entityId: studentId, metadata: { faceProfileId: profile.id } });
-      return Response.json({ ok: true, id: profile.id });
+      await logAudit({ actorId: user.uid, actorName: user.name, actorRole: user.role, action: "FACE_ENROLLED", entity: "student", entityId: studentId, metadata: { faceProfileId: profile.id, embeddingDim: result.embedding?.length } });
+      return Response.json({ ok: true, id: profile.id, embeddingDim: result.embedding?.length });
     }
 
     if (action === "delete") {

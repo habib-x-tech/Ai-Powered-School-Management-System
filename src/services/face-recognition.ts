@@ -1,23 +1,20 @@
 /**
- * FaceRecognitionService — Real face detection and recognition using @vladmandic/face-api.
+ * FaceRecognitionService — Real face detection using @vladmandic/face-api.
+ *
+ * Key design: face-api is imported LAZYLY inside functions, not at module level.
+ * This prevents the heavy TF.js initialization from breaking non-face API routes
+ * (like /api/attendance?range=month) that import this service.
  *
  * Pipeline:
- *   1. Image → canvas/tensor
+ *   1. Image → canvas
  *   2. TinyFaceDetector → bounding boxes
  *   3. FaceLandmark68 → landmarks
  *   4. FaceRecognition → 128-dim embedding
  *   5. Euclidean distance matching (threshold 0.6)
- *
- * Model weights are loaded from /public/models on first call (lazy init).
  */
 
-import faceapi from "@vladmandic/face-api";
-import { canvas, Image, ImageData } from "canvas";
 import fs from "fs";
 import path from "path";
-
-// Configure face-api to use node-canvas
-faceapi.env.monkeyPatch({ Canvas, Image, ImageData } as any);
 
 // ---- Types ----
 export interface FaceDetection {
@@ -43,13 +40,39 @@ export type FaceProvider = "face-api" | "external" | "mock";
 
 // Euclidean distance threshold for face matching.
 // face-api.js uses 0.6 as the standard threshold (lower = stricter).
-// At 0.6, the false accept rate is ~1% and false reject rate is ~5%.
 const MATCH_THRESHOLD = 0.6;
 
+let faceapiInstance: any = null;
 let modelsLoaded = false;
 
+/** Lazily import and configure face-api + canvas on first use */
+async function getFaceApi(): Promise<any> {
+  if (faceapiInstance) return faceapiInstance;
+
+  // Dynamic imports — only loaded when face recognition is actually needed
+  const faceapiModule = await import("@vladmandic/face-api");
+  const faceapi = faceapiModule.default || faceapiModule;
+
+  const canvasModule = await import("canvas");
+  const { Canvas, Image, ImageData } = canvasModule;
+
+  // Polyfill TextEncoder/TextDecoder
+  const { TextEncoder, TextDecoder } = await import("util");
+  if (typeof (globalThis as any).TextEncoder === "undefined") {
+    (globalThis as any).TextEncoder = TextEncoder;
+  }
+  if (typeof (globalThis as any).TextDecoder === "undefined") {
+    (globalThis as any).TextDecoder = TextDecoder;
+  }
+
+  faceapi.env.monkeyPatch({ Canvas, Image, ImageData });
+  faceapiInstance = faceapi;
+  console.log("[FaceAPI] Library loaded successfully");
+  return faceapi;
+}
+
 /** Lazily load model weights on first use */
-async function loadModels() {
+async function loadModels(faceapi: any) {
   if (modelsLoaded) return;
   const modelPath = path.join(process.cwd(), "public", "models");
   if (!fs.existsSync(modelPath)) {
@@ -59,11 +82,12 @@ async function loadModels() {
   await faceapi.nets.faceLandmark68Net.loadFromDisk(modelPath);
   await faceapi.nets.faceRecognitionNet.loadFromDisk(modelPath);
   modelsLoaded = true;
-  console.log("[FaceAPI] Models loaded successfully from", modelPath);
+  console.log("[FaceAPI] Models loaded from", modelPath);
 }
 
-/** Convert a base64 data URL to a node-canvas Image */
-function dataUrlToImage(dataUrl: string): Image {
+/** Convert a base64 data URL to a canvas Image */
+async function dataUrlToImage(dataUrl: string): Promise<any> {
+  const { Image } = await import("canvas");
   const base64Data = dataUrl.replace(/^data:image\/\w+;base64,/, "");
   const imgBuffer = Buffer.from(base64Data, "base64");
   const img = new Image();
@@ -73,14 +97,9 @@ function dataUrlToImage(dataUrl: string): Image {
 
 export class FaceRecognitionService {
   private provider: FaceProvider;
-  private apiUrl?: string;
-  private apiKey?: string;
 
   constructor() {
-    // Default to face-api (real local inference)
     this.provider = (process.env.FACE_RECOGNITION_PROVIDER as FaceProvider) || "face-api";
-    this.apiUrl = process.env.FACE_RECOGNITION_API_URL;
-    this.apiKey = process.env.FACE_RECOGNITION_API_KEY;
   }
 
   getProvider(): FaceProvider {
@@ -90,22 +109,16 @@ export class FaceRecognitionService {
   /**
    * Enroll a student's face — validates image, detects exactly one face,
    * generates a 128-dim embedding.
-   * Returns {success, embedding?, error?}
    */
   async enrollStudentFace(input: {
     studentId: string;
-    imageData: string; // base64 data URL
+    imageData: string;
   }): Promise<{ success: boolean; embedding?: number[]; error?: string; faceCount?: number }> {
-    // If external provider configured, delegate
-    if (this.provider === "external" && this.apiUrl) {
-      return this.enrollExternal(input);
-    }
-
     try {
-      await loadModels();
-      const img = dataUrlToImage(input.imageData);
+      const faceapi = await getFaceApi();
+      await loadModels(faceapi);
+      const img = await dataUrlToImage(input.imageData);
 
-      // Detect all faces with landmarks
       const detections = await faceapi
         .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }))
         .withFaceLandmarks()
@@ -121,7 +134,6 @@ export class FaceRecognitionService {
         return { success: false, error: `Multiple faces (${detections.length}) detected. Please upload a photo with only one person.`, faceCount: detections.length };
       }
 
-      // Generate 128-dim embedding from the single face
       const embedding = Array.from(detections[0].descriptor);
       console.log(`[FaceAPI] Enroll: generated ${embedding.length}-dim embedding for student ${input.studentId}`);
       return { success: true, embedding };
@@ -135,13 +147,10 @@ export class FaceRecognitionService {
    * Detect all faces in a classroom photo and generate embeddings.
    */
   async detectFaces(imageData: string): Promise<FaceDetection[]> {
-    if (this.provider === "external" && this.apiUrl) {
-      return this.detectExternal(imageData);
-    }
-
     try {
-      await loadModels();
-      const img = dataUrlToImage(imageData);
+      const faceapi = await getFaceApi();
+      await loadModels(faceapi);
+      const img = await dataUrlToImage(imageData);
 
       const detections = await faceapi
         .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 }))
@@ -150,7 +159,7 @@ export class FaceRecognitionService {
 
       console.log(`[FaceAPI] Detect: found ${detections.length} face(s) in classroom image`);
 
-      return detections.map((d, i) => {
+      return detections.map((d: any) => {
         const box = d.detection.box;
         return {
           bbox: [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)] as [number, number, number, number],
@@ -173,10 +182,6 @@ export class FaceRecognitionService {
     gallery: { studentId: string; studentName: string; embedding: number[] }[],
     threshold: number = MATCH_THRESHOLD
   ): Promise<FaceMatch | null> {
-    if (this.provider === "external" && this.apiUrl) {
-      return this.matchExternal(probe, gallery, threshold);
-    }
-
     if (gallery.length === 0) return null;
 
     let bestMatch: FaceMatch | null = null;
@@ -184,7 +189,6 @@ export class FaceRecognitionService {
 
     for (const entry of gallery) {
       const distance = euclideanDistance(probe, entry.embedding);
-      // Convert distance to confidence: 0 distance = 1.0 confidence, threshold distance = 0.0
       const confidence = Math.max(0, 1 - (distance / threshold));
       if (distance < bestDistance) {
         bestDistance = distance;
@@ -234,60 +238,7 @@ export class FaceRecognitionService {
     }
 
     console.log(`[FaceAPI] Process: ${detections.length} faces detected, ${matches.length} matched, ${unmatched} unmatched`);
-
     return { detections, matches, unmatched };
-  }
-
-  // ---- External provider (optional, for future use) ----
-
-  private async enrollExternal(input: { studentId: string; imageData: string }): Promise<{ success: boolean; embedding?: number[]; error?: string }> {
-    try {
-      const res = await fetch(`${this.apiUrl}/enroll`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}) },
-        body: JSON.stringify({ student_id: input.studentId, image: input.imageData }),
-      });
-      if (!res.ok) return { success: false, error: `External enroll failed: ${res.status}` };
-      const data = await res.json();
-      return { success: true, embedding: data.embedding };
-    } catch (e) {
-      return { success: false, error: (e as Error).message };
-    }
-  }
-
-  private async detectExternal(imageData: string): Promise<FaceDetection[]> {
-    try {
-      const res = await fetch(`${this.apiUrl}/detect`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}) },
-        body: JSON.stringify({ image: imageData }),
-      });
-      if (!res.ok) return [];
-      const data = await res.json();
-      return (data.faces ?? []) as FaceDetection[];
-    } catch {
-      return [];
-    }
-  }
-
-  private async matchExternal(
-    probe: number[],
-    gallery: { studentId: string; studentName: string; embedding: number[] }[],
-    threshold: number
-  ): Promise<FaceMatch | null> {
-    try {
-      const res = await fetch(`${this.apiUrl}/match`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}) },
-        body: JSON.stringify({ probe, gallery, threshold }),
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data.match || data.confidence < threshold) return null;
-      return { studentId: data.match.studentId, studentName: data.match.studentName, confidence: data.confidence, faceIndex: 0 };
-    } catch {
-      return null;
-    }
   }
 }
 
