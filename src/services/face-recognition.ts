@@ -54,7 +54,7 @@ async function getFaceApi(): Promise<any> {
   const faceapi = faceapiModule.default || faceapiModule;
 
   const canvasModule = await import("canvas");
-  const { Canvas, Image, ImageData } = canvasModule;
+  const { Canvas, Image, ImageData } = canvasModule as any;
 
   // Polyfill TextEncoder/TextDecoder
   const { TextEncoder, TextDecoder } = await import("util");
@@ -134,7 +134,7 @@ export class FaceRecognitionService {
         return { success: false, error: `Multiple faces (${detections.length}) detected. Please upload a photo with only one person.`, faceCount: detections.length };
       }
 
-      const embedding = Array.from(detections[0].descriptor);
+      const embedding = Array.from(detections[0].descriptor as ArrayLike<number>);
       console.log(`[FaceAPI] Enroll: generated ${embedding.length}-dim embedding for student ${input.studentId}`);
       return { success: true, embedding };
     } catch (e) {

@@ -52,7 +52,14 @@ export async function POST(req: NextRequest) {
       await db.quizAnswer.deleteMany({ where: { attemptId: attempt.id } });
 
       let score = 0;
-      const gradedAnswers = [];
+      const gradedAnswers: Array<{
+        attemptId: string;
+        questionId: string;
+        selectedOptions: string | null;
+        textAnswer: string | null;
+        isCorrect: boolean;
+        marksAwarded: number;
+      }> = [];
       for (const ans of (answers ?? [])) {
         const q = quiz.questions.find(qq => qq.id === ans.questionId);
         if (!q) continue;

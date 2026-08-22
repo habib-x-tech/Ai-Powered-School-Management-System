@@ -264,7 +264,7 @@ export async function PATCH(req: NextRequest) {
     if (action === "publish") {
       await db.quiz.update({ where: { id }, data: { status: "published" } });
       const quiz = await db.quiz.findUniqueOrThrow({ where: { id }, select: { classId: true, title: true, duration: true, endTime: true } });
-      const students = await db.student.findMany({ where: { classId: quiz.classId }, select: { profileId: true } });
+      const students = await db.student.findMany({ where: { classId: quiz.classId as string }, select: { profileId: true } });
       await Promise.all(students.map(s => pushNotification({
         userId: s.profileId,
         title: "New quiz available",

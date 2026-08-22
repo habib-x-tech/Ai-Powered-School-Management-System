@@ -7,7 +7,7 @@ export function AdminSubjects() {
   const { data, loading, error } = useApi<{ items: { id: string; name: string; code: string; description: string | null }[] }>("/api/subjects");
 
   if (loading) return <LoadingState label="Loading subjects…" />;
-  if (error || !data) return <EmptyState title="Failed to load" description={error} />;
+  if (error || !data) return <EmptyState title="Failed to load" description={error || undefined} />;
 
   return (
     <div className="space-y-6">

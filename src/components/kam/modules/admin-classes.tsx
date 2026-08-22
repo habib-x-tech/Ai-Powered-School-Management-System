@@ -7,7 +7,7 @@ export function AdminClasses() {
   const { data, loading, error } = useApi<{ items: { id: string; name: string; numeric: number; sections: { id: string; name: string }[]; studentCount: number; classTeacherName: string | null }[] }>("/api/classes");
 
   if (loading) return <LoadingState label="Loading classes…" rows={3} />;
-  if (error || !data) return <EmptyState title="Failed to load" description={error} />;
+  if (error || !data) return <EmptyState title="Failed to load" description={error || undefined} />;
 
   const totalStudents = data.items.reduce((s, c) => s + c.studentCount, 0);
 

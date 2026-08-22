@@ -244,7 +244,7 @@ export async function POST(req: NextRequest) {
           .map(fp => ({
             studentId: s.id,
             studentName: s.profile.name,
-            embedding: JSON.parse(fp.embedding) as number[],
+            embedding: JSON.parse(fp.embedding as string) as number[],
           }));
       });
       const flat = gallery.flat();

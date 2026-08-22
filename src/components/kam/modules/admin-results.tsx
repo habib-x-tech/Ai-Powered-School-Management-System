@@ -43,9 +43,9 @@ export function AdminResults() {
             </Select>
           </div>
           {exam && (
-            <Button onClick={() => togglePublish(!exam.published)} disabled={publishing} className={exam.published ? "bg-rose-600 hover:bg-rose-700" : ""}>
+            <Button onClick={() => togglePublish(!exam?.published)} disabled={publishing} className={exam.published ? "bg-rose-600 hover:bg-rose-700" : ""}>
               {publishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-              {exam.published ? "Unpublish Results" : "Publish Results"}
+              {exam?.published ? "Unpublish Results" : "Publish Results"}
             </Button>
           )}
         </div>
@@ -61,7 +61,7 @@ export function AdminResults() {
           </div>
 
           <GlassCard>
-            <SectionTitle title="Student Results" action={<StatusBadge status={exam.published ? "published" : "draft"} />} />
+            <SectionTitle title="Student Results" action={<StatusBadge status={exam?.published ? "published" : "draft"} />} />
             {resultsData.items.length === 0 ? <EmptyState title="No results recorded" /> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
