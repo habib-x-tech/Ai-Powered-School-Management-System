@@ -23,6 +23,9 @@ export function AdminStudents() {
   const [faceStudent, setFaceStudent] = useState<StudentView | null>(null);
   const [faceImage, setFaceImage] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
+  const [existingProfiles, setExistingProfiles] = useState<Array<{ id: string; imageData: string; hasEmbedding: boolean; embeddingDim: number; provider: string; createdAt: string }>>([]);
+  const [loadingProfiles, setLoadingProfiles] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
@@ -53,10 +56,24 @@ export function AdminStudents() {
   };
 
   // ---- Face Enrollment Functions ----
-  const openFaceEnroll = (student: StudentView) => {
+  const openFaceEnroll = async (student: StudentView) => {
     setFaceStudent(student);
     setFaceImage(null);
+    setExistingProfiles([]);
     setFaceOpen(true);
+    // Load existing face profiles
+    setLoadingProfiles(true);
+    try {
+      const res = await fetch(`/api/face?studentId=${student.id}`, { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setExistingProfiles(data.items || []);
+      }
+    } catch (e) {
+      console.error("Failed to load profiles:", e);
+    } finally {
+      setLoadingProfiles(false);
+    }
   };
 
   const handlePhotoSelect = (file: File) => {
@@ -76,10 +93,52 @@ export function AdminStudents() {
         studentId: faceStudent.id,
         imageData: faceImage,
       });
-      toast.success(`Face enrolled for ${faceStudent.profile.name}! ${res.embeddingDim ? `(${res.embeddingDim}-dim embedding generated)` : ""}`);
-      setFaceOpen(false);
+      const confidenceStr = res.confidence ? ` • Confidence: ${(res.confidence * 100).toFixed(0)}%` : "";
+      const embedStr = res.embeddingDim ? ` • ${res.embeddingDim}-dim embedding` : "";
+      toast.success(`Face enrolled for ${faceStudent.profile.name}!${embedStr}${confidenceStr}`);
       setFaceImage(null);
-      setFaceStudent(null);
+      // Reload existing profiles to show the new one
+      const profilesRes = await fetch(`/api/face?studentId=${faceStudent.id}`, { credentials: "include" });
+      if (profilesRes.ok) {
+        const data = await profilesRes.json();
+        setExistingProfiles(data.items || []);
+      }
+      refetch();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  const deleteProfile = async (profileId: string) => {
+    if (!faceStudent) return;
+    setDeletingId(profileId);
+    try {
+      await apiPost("/api/face", { action: "delete", faceProfileId: profileId });
+      toast.success("Photo removed.");
+      setExistingProfiles(prev => prev.filter(p => p.id !== profileId));
+      refetch();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const recomputeEmbeddings = async () => {
+    setEnrolling(true);
+    try {
+      const res = await apiPost("/api/face", { action: "recompute-embeddings" });
+      toast.success(`Recomputed ${res.updated} embeddings (${res.failed} failed).`);
+      // Reload profiles for current student
+      if (faceStudent) {
+        const profilesRes = await fetch(`/api/face?studentId=${faceStudent.id}`, { credentials: "include" });
+        if (profilesRes.ok) {
+          const data = await profilesRes.json();
+          setExistingProfiles(data.items || []);
+        }
+      }
       refetch();
     } catch (e) {
       toast.error((e as Error).message);
@@ -217,7 +276,7 @@ export function AdminStudents() {
 
       {/* Face Enrollment Dialog */}
       <Dialog open={faceOpen} onOpenChange={setFaceOpen}>
-        <DialogContent className="glass-strong max-w-md">
+        <DialogContent className="glass-strong max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ScanFace className="h-5 w-5 text-primary" />
@@ -226,14 +285,66 @@ export function AdminStudents() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="text-xs text-muted-foreground bg-primary/5 border border-primary/15 rounded-lg p-3">
-              Upload a clear front-facing photo of the student. The system will:
-              <ol className="mt-2 space-y-1 list-decimal list-inside">
-                <li>Detect the face in the image</li>
-                <li>Generate a unique 128-dim face embedding</li>
-                <li>Store it for attendance matching</li>
+              <p className="font-medium text-foreground/90 mb-1">How AI attendance works:</p>
+              <ol className="space-y-1 list-decimal list-inside">
+                <li>Upload one or more clear front-facing photos</li>
+                <li>System detects the face & generates a 128-dim embedding</li>
+                <li>During attendance, classroom photo is matched against all stored embeddings</li>
               </ol>
-              <p className="mt-2 text-amber-600 dark:text-amber-400">⚠ Photo must contain exactly ONE face.</p>
+              <p className="mt-2 text-amber-600 dark:text-amber-400">⚠ Each photo must contain exactly ONE face. Multiple photos improve accuracy.</p>
             </div>
+
+            {/* Existing enrolled photos */}
+            {loadingProfiles ? (
+              <div className="text-center py-4 text-xs text-muted-foreground flex items-center justify-center gap-2">
+                <Loader2 className="h-3 w-3 animate-spin" /> Loading existing photos…
+              </div>
+            ) : existingProfiles.length > 0 ? (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Enrolled Photos ({existingProfiles.length})
+                  </p>
+                  <button
+                    onClick={recomputeEmbeddings}
+                    disabled={enrolling}
+                    className="text-[10px] text-primary hover:underline disabled:opacity-50"
+                  >
+                    {enrolling ? "Processing…" : "↻ Recompute All Embeddings"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {existingProfiles.map((p) => (
+                    <div key={p.id} className="relative group">
+                      <img
+                        src={p.imageData}
+                        alt="Enrolled"
+                        className="w-full aspect-square object-cover rounded-lg border border-border/40"
+                      />
+                      <button
+                        onClick={() => deleteProfile(p.id)}
+                        disabled={deletingId === p.id}
+                        className="absolute top-1 right-1 rounded-md bg-red-500/80 text-white p-1 hover:bg-red-500 opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
+                        title="Delete photo"
+                      >
+                        {deletingId === p.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <XCircle className="h-3 w-3" />}
+                      </button>
+                      <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[9px] py-0.5 px-1 rounded-b-lg flex items-center justify-between">
+                        <span>{p.hasEmbedding ? `${p.embeddingDim}d` : "OLD"}</span>
+                        <span className={p.provider === "face-api" ? "text-emerald-400" : "text-amber-400"}>
+                          {p.provider === "face-api" ? "✓" : "⚠"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {existingProfiles.some(p => !p.hasEmbedding) && (
+                  <p className="mt-2 text-[10px] text-amber-600 dark:text-amber-400">
+                    ⚠ Some photos have old VLM-based embeddings. Click "Recompute All Embeddings" to upgrade them to real face-api 128-dim embeddings.
+                  </p>
+                )}
+              </div>
+            ) : null}
 
             {/* Photo upload area */}
             <input
@@ -241,27 +352,27 @@ export function AdminStudents() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className="hidden"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) handlePhotoSelect(f); }}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) handlePhotoSelect(f); e.target.value = ""; }}
             />
 
             {faceImage ? (
               <div className="relative">
-                {}
-                <img src={faceImage} alt="Student photo" className="w-full max-h-64 object-contain rounded-xl border border-border/40" />
+                <img src={faceImage} alt="New photo" className="w-full max-h-64 object-contain rounded-xl border border-border/40" />
                 <button
                   onClick={() => setFaceImage(null)}
                   className="absolute top-2 right-2 rounded-lg bg-black/60 text-white p-1.5 hover:bg-black/80"
                 >
                   <XCircle className="h-4 w-4" />
                 </button>
+                <p className="text-[10px] text-muted-foreground mt-1 text-center">Click "Enroll Face" to add this photo</p>
               </div>
             ) : (
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-border/60 rounded-xl p-8 text-center cursor-pointer hover:bg-muted/30 transition-colors"
+                className="border-2 border-dashed border-border/60 rounded-xl p-6 text-center cursor-pointer hover:bg-muted/30 transition-colors"
               >
-                <Camera className="h-10 w-10 mx-auto text-muted-foreground mb-2" />
-                <p className="text-sm font-medium">Click to upload student photo</p>
+                <Camera className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                <p className="text-sm font-medium">{existingProfiles.length > 0 ? "Add another photo" : "Click to upload student photo"}</p>
                 <p className="text-[11px] text-muted-foreground mt-1">JPG, PNG, WebP — Max 10MB</p>
               </div>
             )}
@@ -279,7 +390,7 @@ export function AdminStudents() {
                   </div>
                   {faceStudent.faceEnrolled && (
                     <span className="ml-auto text-[10px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-                      <CheckCircle2 className="h-3 w-3" /> Already enrolled
+                      <CheckCircle2 className="h-3 w-3" /> Enrolled
                     </span>
                   )}
                 </div>
@@ -287,10 +398,10 @@ export function AdminStudents() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setFaceOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setFaceOpen(false)}>Close</Button>
             <Button onClick={enrollFace} disabled={!faceImage || enrolling}>
               {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ScanFace className="h-4 w-4 mr-2" />}
-              {enrolling ? "Processing..." : "Enroll Face"}
+              {enrolling ? "Processing…" : "Enroll Face"}
             </Button>
           </DialogFooter>
         </DialogContent>

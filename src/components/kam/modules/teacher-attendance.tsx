@@ -18,9 +18,9 @@ interface AttendanceStudent {
   method: string | null; confidence: number | null;
 }
 
-interface FaceMatch { studentId: string; studentName: string; confidence: number; faceIndex: number }
+interface FaceMatch { studentId: string; studentName: string; confidence: number; faceIndex: number; distance?: number }
 interface DetectResult {
-  detections: { bbox: [number, number, number, number]; confidence: number }[];
+  detections: { bbox: [number, number, number, number]; confidence: number; faceIndex?: number }[];
   matches: FaceMatch[];
   unmatched: number;
   faceCount?: number;
@@ -335,7 +335,20 @@ export function TeacherAttendance() {
                 {detectResult.matches.map((m, i) => (
                   <div key={i} className="flex items-center justify-between glass-soft rounded-lg p-2 text-xs">
                     <span className="font-medium">{m.studentName}</span>
-                    <span className="text-emerald-500">{Math.round(m.confidence * 100)}% match</span>
+                    <div className="flex items-center gap-2">
+                      {m.distance !== undefined && (
+                        <span className="text-[10px] text-muted-foreground font-mono">
+                          d={m.distance.toFixed(3)}
+                        </span>
+                      )}
+                      <span className={
+                        m.confidence >= 0.8 ? "text-emerald-500 font-medium" :
+                        m.confidence >= 0.6 ? "text-lime-500" :
+                        "text-amber-500"
+                      }>
+                        {Math.round(m.confidence * 100)}% match
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>

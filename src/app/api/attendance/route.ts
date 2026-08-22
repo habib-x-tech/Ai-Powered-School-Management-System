@@ -237,21 +237,43 @@ export async function POST(req: NextRequest) {
         where: { classId, faceEnrolled: true },
         include: { profile: true, faceProfiles: true },
       });
-      // Build gallery with image paths for VLM-based matching
+      // Build gallery with pre-computed embeddings (preferred) — fall back to imagePath
       const gallery = students.flatMap(s => {
         return s.faceProfiles
           .filter(fp => fp.isActive && fp.imageData)
-          .map(fp => ({
-            studentId: s.id,
-            studentName: s.profile.name,
-            imagePath: fp.imageData, // This is now a URL path like /uploads/face-profiles/xxx.jpg
-          }));
+          .map(fp => {
+            let embedding: number[] | undefined;
+            if (fp.embedding && fp.embedding !== "[1.0]" && fp.embedding.length > 20) {
+              try {
+                embedding = JSON.parse(fp.embedding);
+              } catch {
+                embedding = undefined;
+              }
+            }
+            return {
+              studentId: s.id,
+              studentName: s.profile.name,
+              imagePath: fp.imageData,
+              embedding,
+            };
+          });
       });
-      console.log(`[Attendance] Detect: gallery has ${gallery.length} enrolled photos from ${students.length} students`);
+      const withEmbeddings = gallery.filter(g => g.embedding).length;
+      console.log(`[Attendance] Detect: gallery has ${gallery.length} enrolled photos from ${students.length} students (${withEmbeddings} with pre-computed embeddings)`);
       const result = await faceRecognition.processClassroomImage(imageData, gallery);
       return Response.json({
-        detections: result.detections,
-        matches: result.matches,
+        detections: result.detections.map((d, i) => ({
+          faceIndex: i,
+          confidence: d.confidence,
+          bbox: d.bbox,
+        })),
+        matches: result.matches.map(m => ({
+          studentId: m.studentId,
+          studentName: m.studentName,
+          confidence: m.confidence,
+          distance: m.distance,
+          faceIndex: m.faceIndex,
+        })),
         unmatched: result.unmatched,
         faceCount: result.faceCount,
         description: result.description,
