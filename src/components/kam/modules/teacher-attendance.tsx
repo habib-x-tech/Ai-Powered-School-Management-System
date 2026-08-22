@@ -23,6 +23,8 @@ interface DetectResult {
   detections: { bbox: [number, number, number, number]; confidence: number }[];
   matches: FaceMatch[];
   unmatched: number;
+  faceCount?: number;
+  description?: string;
   enrolled: { id: string; name: string; rollNumber: string }[];
   note: string;
 }

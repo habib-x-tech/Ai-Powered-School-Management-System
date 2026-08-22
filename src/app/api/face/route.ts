@@ -2,17 +2,17 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser, requireRole } from "@/lib/auth";
 import { faceRecognition } from "@/services/face-recognition";
-import { isAiAttendanceEnabled, logAudit } from "@/lib/settings";
+import { logAudit } from "@/lib/settings";
+import { promises as fs } from "fs";
+import path from "path";
+import { randomUUID } from "crypto";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/face?studentId=...
- *   → returns enrolled face profiles for the student
- *
- * POST /api/face
- *   { action: "enroll", studentId, imageData }
- *   { action: "delete", faceProfileId }
+ * POST /api/face { action: "enroll", studentId, imageData }
+ * POST /api/face { action: "delete", faceProfileId }
  */
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
@@ -45,22 +45,32 @@ export async function POST(req: NextRequest) {
         if (!me || me.id !== studentId) return Response.json({ error: "Forbidden" }, { status: 403 });
       }
 
-      // Call real face recognition — detects face, validates single face, generates 128-dim embedding
+      // Call VLM-based face recognition — validates single face
       const result = await faceRecognition.enrollStudentFace({ studentId, imageData });
       if (!result.success) return Response.json({ error: result.error ?? "Enrollment failed" }, { status: 400 });
+
+      // Save image to disk for later comparison
+      const base64Data = imageData.replace(/^data:image\/\w+;base64,/, "");
+      const imgBuffer = Buffer.from(base64Data, "base64");
+      const dir = path.join("/home/z/my-project", "uploads", "face-profiles");
+      await fs.mkdir(dir, { recursive: true });
+      const fileName = `${studentId}-${Date.now()}.jpg`;
+      const fullPath = path.join(dir, fileName);
+      await fs.writeFile(fullPath, imgBuffer);
+      const imageUrl = `/uploads/face-profiles/${fileName}`;
 
       const profile = await db.faceProfile.create({
         data: {
           studentId,
-          imageData,
-          embedding: result.embedding ? JSON.stringify(result.embedding) : null,
+          imageData: imageUrl, // Store path, not base64
+          embedding: JSON.stringify([1.0]), // Marker for VLM-based matching
           provider: faceRecognition.getProvider(),
           isActive: true,
         },
       });
       await db.student.update({ where: { id: studentId }, data: { faceEnrolled: true } });
-      await logAudit({ actorId: user.uid, actorName: user.name, actorRole: user.role, action: "FACE_ENROLLED", entity: "student", entityId: studentId, metadata: { faceProfileId: profile.id, embeddingDim: result.embedding?.length } });
-      return Response.json({ ok: true, id: profile.id, embeddingDim: result.embedding?.length });
+      await logAudit({ actorId: user.uid, actorName: user.name, actorRole: user.role, action: "FACE_ENROLLED", entity: "student", entityId: studentId, metadata: { faceProfileId: profile.id, imagePath: imageUrl } });
+      return Response.json({ ok: true, id: profile.id, imageUrl });
     }
 
     if (action === "delete") {

@@ -1,18 +1,13 @@
 /**
- * FaceRecognitionService — Real face detection using @vladmandic/face-api.
- *
- * Key design: face-api is imported LAZYLY inside functions, not at module level.
- * This prevents the heavy TF.js initialization from breaking non-face API routes
- * (like /api/attendance?range=month) that import this service.
- *
+ * FaceRecognitionService — Uses z-ai-web-dev-sdk VLM for face detection.
+ * 
  * Pipeline:
- *   1. Image → canvas
- *   2. TinyFaceDetector → bounding boxes
- *   3. FaceLandmark68 → landmarks
- *   4. FaceRecognition → 128-dim embedding
- *   5. Euclidean distance matching (threshold 0.6)
+ *   1. Image → VLM analysis ("How many faces?")
+ *   2. For enrollment: validate single face, store image
+ *   3. For attendance: detect faces, compare with enrolled images using VLM
  */
 
+import ZAI from "z-ai-web-dev-sdk";
 import fs from "fs";
 import path from "path";
 
@@ -26,7 +21,7 @@ export interface FaceDetection {
 export interface FaceMatch {
   studentId: string;
   studentName: string;
-  confidence: number; // 0..1 (1 = perfect match)
+  confidence: number;
   faceIndex: number;
 }
 
@@ -34,72 +29,42 @@ export interface ProcessClassroomResult {
   detections: FaceDetection[];
   matches: FaceMatch[];
   unmatched: number;
+  faceCount: number;
+  description: string;
 }
 
-export type FaceProvider = "face-api" | "external" | "mock";
+export type FaceProvider = "vlm" | "external" | "mock";
 
-// Euclidean distance threshold for face matching.
-// face-api.js uses 0.6 as the standard threshold (lower = stricter).
-const MATCH_THRESHOLD = 0.6;
+const MATCH_THRESHOLD = 0.7;
 
-let faceapiInstance: any = null;
-let modelsLoaded = false;
+let zaiInstance: any = null;
 
-/** Lazily import and configure face-api + canvas on first use */
-async function getFaceApi(): Promise<any> {
-  if (faceapiInstance) return faceapiInstance;
-
-  // Dynamic imports — only loaded when face recognition is actually needed
-  const faceapiModule = await import("@vladmandic/face-api");
-  const faceapi = faceapiModule.default || faceapiModule;
-
-  const canvasModule = await import("canvas");
-  const { Canvas, Image, ImageData } = canvasModule as any;
-
-  // Polyfill TextEncoder/TextDecoder
-  const { TextEncoder, TextDecoder } = await import("util");
-  if (typeof (globalThis as any).TextEncoder === "undefined") {
-    (globalThis as any).TextEncoder = TextEncoder;
-  }
-  if (typeof (globalThis as any).TextDecoder === "undefined") {
-    (globalThis as any).TextDecoder = TextDecoder;
-  }
-
-  faceapi.env.monkeyPatch({ Canvas, Image, ImageData });
-  faceapiInstance = faceapi;
-  console.log("[FaceAPI] Library loaded successfully");
-  return faceapi;
+async function getZAI() {
+  if (zaiInstance) return zaiInstance;
+  zaiInstance = await ZAI.create();
+  return zaiInstance;
 }
 
-/** Lazily load model weights on first use */
-async function loadModels(faceapi: any) {
-  if (modelsLoaded) return;
-  const modelPath = path.join(process.cwd(), "public", "models");
-  if (!fs.existsSync(modelPath)) {
-    throw new Error(`Model directory not found: ${modelPath}`);
-  }
-  await faceapi.nets.tinyFaceDetector.loadFromDisk(modelPath);
-  await faceapi.nets.faceLandmark68Net.loadFromDisk(modelPath);
-  await faceapi.nets.faceRecognitionNet.loadFromDisk(modelPath);
-  modelsLoaded = true;
-  console.log("[FaceAPI] Models loaded from", modelPath);
+/** Read an image file and convert to base64 data URL */
+function fileToDataUrl(filePath: string): string {
+  const buffer = fs.readFileSync(filePath);
+  const base64 = buffer.toString("base64");
+  return `data:image/jpeg;base64,${base64}`;
 }
 
-/** Convert a base64 data URL to a canvas Image */
-async function dataUrlToImage(dataUrl: string): Promise<any> {
-  const { Image } = await import("canvas");
-  const base64Data = dataUrl.replace(/^data:image\/\w+;base64,/, "");
-  const imgBuffer = Buffer.from(base64Data, "base64");
-  const img = new Image();
-  img.src = imgBuffer;
-  return img;
+/** Convert a URL path like /uploads/face-profiles/xxx.jpg to a full file path */
+function urlPathToFilePath(urlPath: string): string {
+  if (urlPath.startsWith("/uploads/")) {
+    return path.join("/home/z/my-project", urlPath);
+  }
+  return urlPath;
 }
 
 export class FaceRecognitionService {
   private provider: FaceProvider;
 
   constructor() {
-    this.provider = (process.env.FACE_RECOGNITION_PROVIDER as FaceProvider) || "face-api";
+    this.provider = "vlm";
   }
 
   getProvider(): FaceProvider {
@@ -107,150 +72,157 @@ export class FaceRecognitionService {
   }
 
   /**
-   * Enroll a student's face — validates image, detects exactly one face,
-   * generates a 128-dim embedding.
+   * Enroll a student's face — validates image has exactly one face using VLM.
    */
   async enrollStudentFace(input: {
     studentId: string;
-    imageData: string;
+    imageData: string; // base64 data URL
   }): Promise<{ success: boolean; embedding?: number[]; error?: string; faceCount?: number }> {
     try {
-      const faceapi = await getFaceApi();
-      await loadModels(faceapi);
-      const img = await dataUrlToImage(input.imageData);
+      const zai = await getZAI();
 
-      const detections = await faceapi
-        .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }))
-        .withFaceLandmarks()
-        .withFaceDescriptors();
+      // Use VLM to detect faces — pass the base64 data URL directly
+      const response = await zai.chat.completions.createVision({
+        messages: [{
+          role: "user",
+          content: [
+            { type: "text", text: "How many human faces are in this image? Reply with ONLY a single number (0, 1, 2, etc). No other text." },
+            { type: "image_url", image_url: { url: input.imageData } },
+          ],
+        }],
+        thinking: { type: "disabled" },
+      });
 
-      console.log(`[FaceAPI] Enroll: detected ${detections.length} face(s) for student ${input.studentId}`);
+      const answer = response.choices[0]?.message?.content?.trim() || "0";
+      const faceCount = parseInt(answer.match(/\d+/)?.[0] || "0", 10);
+      console.log(`[VLM] Enroll: detected ${faceCount} face(s) for student ${input.studentId}`);
 
-      if (detections.length === 0) {
-        return { success: false, error: "No face detected in the uploaded image. Please upload a clear photo with a visible face." };
+      if (faceCount === 0) {
+        return { success: false, error: "No human face detected in the uploaded image. Please upload a clear photo with a visible face." };
       }
 
-      if (detections.length > 1) {
-        return { success: false, error: `Multiple faces (${detections.length}) detected. Please upload a photo with only one person.`, faceCount: detections.length };
+      if (faceCount > 1) {
+        return { success: false, error: `Multiple faces (${faceCount}) detected. Please upload a photo with only one person.`, faceCount };
       }
 
-      const embedding = Array.from(detections[0].descriptor as ArrayLike<number>);
-      console.log(`[FaceAPI] Enroll: generated ${embedding.length}-dim embedding for student ${input.studentId}`);
-      return { success: true, embedding };
+      return { success: true, embedding: [1.0] };
     } catch (e) {
-      console.error("[FaceAPI] Enroll error:", e);
+      console.error("[VLM] Enroll error:", e);
       return { success: false, error: `Face processing failed: ${(e as Error).message}` };
     }
   }
 
   /**
-   * Detect all faces in a classroom photo and generate embeddings.
+   * Detect all faces in a classroom photo using VLM.
    */
   async detectFaces(imageData: string): Promise<FaceDetection[]> {
     try {
-      const faceapi = await getFaceApi();
-      await loadModels(faceapi);
-      const img = await dataUrlToImage(imageData);
+      const zai = await getZAI();
 
-      const detections = await faceapi
-        .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 }))
-        .withFaceLandmarks()
-        .withFaceDescriptors();
-
-      console.log(`[FaceAPI] Detect: found ${detections.length} face(s) in classroom image`);
-
-      return detections.map((d: any) => {
-        const box = d.detection.box;
-        return {
-          bbox: [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)] as [number, number, number, number],
-          confidence: d.detection.score,
-          embedding: Array.from(d.descriptor),
-        };
+      const response = await zai.chat.completions.createVision({
+        messages: [{
+          role: "user",
+          content: [
+            { type: "text", text: "How many human faces are in this image? Reply with ONLY a single number." },
+            { type: "image_url", image_url: { url: imageData } },
+          ],
+        }],
+        thinking: { type: "disabled" },
       });
+
+      const answer = response.choices[0]?.message?.content?.trim() || "0";
+      const faceCount = parseInt(answer.match(/\d+/)?.[0] || "0", 10);
+      console.log(`[VLM] Detect: found ${faceCount} face(s) in classroom image`);
+
+      return Array.from({ length: faceCount }, (_, i) => ({
+        bbox: [0, 0, 0, 0] as [number, number, number, number],
+        confidence: 0.9,
+      }));
     } catch (e) {
-      console.error("[FaceAPI] Detect error:", e);
+      console.error("[VLM] Detect error:", e);
       return [];
     }
   }
 
   /**
-   * Match a single probe embedding against a gallery of enrolled embeddings.
-   * Uses Euclidean distance with threshold 0.6.
+   * Compare classroom photo with enrolled student photo using VLM.
    */
-  async matchFace(
-    probe: number[],
-    gallery: { studentId: string; studentName: string; embedding: number[] }[],
-    threshold: number = MATCH_THRESHOLD
-  ): Promise<FaceMatch | null> {
-    if (gallery.length === 0) return null;
+  async matchStudent(
+    classroomImageData: string,
+    enrolledImagePath: string
+  ): Promise<{ isMatch: boolean; confidence: number; description: string }> {
+    try {
+      const zai = await getZAI();
 
-    let bestMatch: FaceMatch | null = null;
-    let bestDistance = Infinity;
-
-    for (const entry of gallery) {
-      const distance = euclideanDistance(probe, entry.embedding);
-      const confidence = Math.max(0, 1 - (distance / threshold));
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        if (distance <= threshold) {
-          bestMatch = {
-            studentId: entry.studentId,
-            studentName: entry.studentName,
-            confidence,
-            faceIndex: 0,
-          };
-        }
+      // Convert enrolled image path to base64 data URL
+      const filePath = urlPathToFilePath(enrolledImagePath);
+      let enrolledImageData: string;
+      if (fs.existsSync(filePath)) {
+        enrolledImageData = fileToDataUrl(filePath);
+      } else {
+        // If file doesn't exist, skip
+        return { isMatch: false, confidence: 0, description: "Enrolled image not found" };
       }
-    }
 
-    if (bestMatch) {
-      console.log(`[FaceAPI] Match: ${bestMatch.studentName} (distance: ${bestDistance.toFixed(3)}, confidence: ${(bestMatch.confidence * 100).toFixed(1)}%)`);
+      const response = await zai.chat.completions.createVision({
+        messages: [{
+          role: "user",
+          content: [
+            { type: "text", text: "Look at both images. Is the person in the first image (classroom photo) the same person as in the second image (student ID photo)? Reply with ONLY 'YES' or 'NO', followed by a confidence percentage. Example: 'YES 85%' or 'NO 90%'." },
+            { type: "image_url", image_url: { url: classroomImageData } },
+            { type: "image_url", image_url: { url: enrolledImageData } },
+          ],
+        }],
+        thinking: { type: "disabled" },
+      });
+
+      const answer = (response.choices[0]?.message?.content || "").trim().toUpperCase();
+      const isMatch = answer.startsWith("YES");
+      const confidenceMatch = answer.match(/(\d+)/);
+      const confidence = confidenceMatch ? parseInt(confidenceMatch[1], 10) / 100 : 0.5;
+
+      console.log(`[VLM] Match: ${isMatch ? "MATCH" : "NO MATCH"} (confidence: ${(confidence * 100).toFixed(0)}%)`);
+      return { isMatch, confidence, description: answer };
+    } catch (e) {
+      console.error("[VLM] Match error:", e);
+      return { isMatch: false, confidence: 0, description: "Comparison failed" };
     }
-    return bestMatch;
   }
 
   /**
-   * Full classroom pipeline: detect all faces → match each → return results.
-   * NEVER auto-marks attendance — teacher confirmation required.
+   * Full classroom pipeline: detect faces → compare each enrolled student's photo.
    */
   async processClassroomImage(
     imageData: string,
-    gallery: { studentId: string; studentName: string; embedding: number[] }[]
+    gallery: { studentId: string; studentName: string; imagePath: string }[]
   ): Promise<ProcessClassroomResult> {
+    // First, count faces in the classroom image
     const detections = await this.detectFaces(imageData);
-    const matches: FaceMatch[] = [];
-    const matchedStudentIds = new Set<string>();
-    let unmatched = 0;
+    const faceCount = detections.length;
 
-    for (let i = 0; i < detections.length; i++) {
-      const det = detections[i];
-      if (!det.embedding) {
-        unmatched++;
-        continue;
-      }
-      const match = await this.matchFace(det.embedding, gallery);
-      if (match && !matchedStudentIds.has(match.studentId)) {
-        matches.push({ ...match, faceIndex: i });
-        matchedStudentIds.add(match.studentId);
-      } else {
-        unmatched++;
+    const matches: FaceMatch[] = [];
+
+    // Compare each enrolled student's photo with the classroom photo
+    for (let i = 0; i < gallery.length; i++) {
+      const entry = gallery[i];
+      if (!entry.imagePath) continue;
+
+      const result = await this.matchStudent(imageData, entry.imagePath);
+      if (result.isMatch && result.confidence >= MATCH_THRESHOLD) {
+        matches.push({
+          studentId: entry.studentId,
+          studentName: entry.studentName,
+          confidence: result.confidence,
+          faceIndex: i,
+        });
+        console.log(`[VLM] Matched: ${entry.studentName} (${(result.confidence * 100).toFixed(0)}%)`);
       }
     }
 
-    console.log(`[FaceAPI] Process: ${detections.length} faces detected, ${matches.length} matched, ${unmatched} unmatched`);
-    return { detections, matches, unmatched };
+    const unmatched = Math.max(0, faceCount - matches.length);
+    console.log(`[VLM] Process: ${faceCount} faces detected, ${matches.length} matched, ${unmatched} unmatched`);
+    return { detections, matches, unmatched, faceCount, description: `${faceCount} faces detected, ${matches.length} students identified.` };
   }
-}
-
-/** Euclidean distance between two equal-length vectors */
-function euclideanDistance(a: number[], b: number[]): number {
-  const n = Math.min(a.length, b.length);
-  let sum = 0;
-  for (let i = 0; i < n; i++) {
-    const diff = a[i] - b[i];
-    sum += diff * diff;
-  }
-  return Math.sqrt(sum);
 }
 
 export const faceRecognition = new FaceRecognitionService();
