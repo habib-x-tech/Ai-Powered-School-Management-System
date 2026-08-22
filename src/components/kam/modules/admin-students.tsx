@@ -1,13 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useApi, apiPost } from "@/hooks/use-api";
-import { GlassCard, PageHeader, EmptyState, LoadingState, SectionTitle } from "@/components/kam/primitives";
+import { GlassCard, PageHeader, EmptyState, LoadingState, SectionTitle, StatusBadge } from "@/components/kam/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Search, Loader2, Users } from "lucide-react";
+import { Plus, Search, Loader2, Users, Camera, Upload, CheckCircle2, XCircle, ScanFace } from "lucide-react";
 import { toast } from "sonner";
 import type { ClassView, StudentView } from "@/types";
 
@@ -17,6 +17,13 @@ export function AdminStudents() {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // Face enrollment state
+  const [faceOpen, setFaceOpen] = useState(false);
+  const [faceStudent, setFaceStudent] = useState<StudentView | null>(null);
+  const [faceImage, setFaceImage] = useState<string | null>(null);
+  const [enrolling, setEnrolling] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
     name: "", email: "", phone: "", password: "student123",
@@ -43,6 +50,42 @@ export function AdminStudents() {
     } catch (e) {
       toast.error((e as Error).message);
     } finally { setSaving(false); }
+  };
+
+  // ---- Face Enrollment Functions ----
+  const openFaceEnroll = (student: StudentView) => {
+    setFaceStudent(student);
+    setFaceImage(null);
+    setFaceOpen(true);
+  };
+
+  const handlePhotoSelect = (file: File) => {
+    if (!file.type.startsWith("image/")) { toast.error("Please select an image file (JPG, PNG)."); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error("Image too large. Max 10MB."); return; }
+    const reader = new FileReader();
+    reader.onload = () => setFaceImage(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const enrollFace = async () => {
+    if (!faceStudent || !faceImage) { toast.error("Please select a photo first."); return; }
+    setEnrolling(true);
+    try {
+      const res = await apiPost("/api/face", {
+        action: "enroll",
+        studentId: faceStudent.id,
+        imageData: faceImage,
+      });
+      toast.success(`Face enrolled for ${faceStudent.profile.name}! ${res.embeddingDim ? `(${res.embeddingDim}-dim embedding generated)` : ""}`);
+      setFaceOpen(false);
+      setFaceImage(null);
+      setFaceStudent(null);
+      refetch();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setEnrolling(false);
+    }
   };
 
   return (
@@ -135,7 +178,7 @@ export function AdminStudents() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border/60">
-                <th className="py-2.5 px-2">Roll</th><th className="px-2">Name</th><th className="px-2">Class</th><th className="px-2">Admission</th><th className="px-2">Guardian</th><th className="px-2">Contact</th>
+                <th className="py-2.5 px-2">Roll</th><th className="px-2">Name</th><th className="px-2">Class</th><th className="px-2">Admission</th><th className="px-2">Guardian</th><th className="px-2">Contact</th><th className="px-2 text-center">Face</th>
               </tr></thead>
               <tbody>
                 {data.items.map((s, i) => (
@@ -146,6 +189,24 @@ export function AdminStudents() {
                     <td className="px-2 font-mono text-xs">{s.admissionNo}</td>
                     <td className="px-2 text-xs">{s.guardianName ?? "—"}</td>
                     <td className="px-2 text-xs text-muted-foreground">{s.guardianPhone ?? s.profile.phone ?? "—"}</td>
+                    <td className="px-2 text-center">
+                      {s.faceEnrolled ? (
+                        <div className="flex items-center justify-center gap-1.5">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                          <button
+                            onClick={() => openFaceEnroll(s)}
+                            className="text-[10px] text-primary hover:underline"
+                          >Re-enroll</button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => openFaceEnroll(s)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-primary/10 text-primary px-2.5 py-1 text-[10px] font-medium hover:bg-primary/20 transition-colors"
+                        >
+                          <ScanFace className="h-3 w-3" /> Enroll
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -153,6 +214,87 @@ export function AdminStudents() {
           </div>
          )}
       </GlassCard>
+
+      {/* Face Enrollment Dialog */}
+      <Dialog open={faceOpen} onOpenChange={setFaceOpen}>
+        <DialogContent className="glass-strong max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ScanFace className="h-5 w-5 text-primary" />
+              Face Enrollment — {faceStudent?.profile.name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="text-xs text-muted-foreground bg-primary/5 border border-primary/15 rounded-lg p-3">
+              Upload a clear front-facing photo of the student. The system will:
+              <ol className="mt-2 space-y-1 list-decimal list-inside">
+                <li>Detect the face in the image</li>
+                <li>Generate a unique 128-dim face embedding</li>
+                <li>Store it for attendance matching</li>
+              </ol>
+              <p className="mt-2 text-amber-600 dark:text-amber-400">⚠ Photo must contain exactly ONE face.</p>
+            </div>
+
+            {/* Photo upload area */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) handlePhotoSelect(f); }}
+            />
+
+            {faceImage ? (
+              <div className="relative">
+                {}
+                <img src={faceImage} alt="Student photo" className="w-full max-h-64 object-contain rounded-xl border border-border/40" />
+                <button
+                  onClick={() => setFaceImage(null)}
+                  className="absolute top-2 right-2 rounded-lg bg-black/60 text-white p-1.5 hover:bg-black/80"
+                >
+                  <XCircle className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed border-border/60 rounded-xl p-8 text-center cursor-pointer hover:bg-muted/30 transition-colors"
+              >
+                <Camera className="h-10 w-10 mx-auto text-muted-foreground mb-2" />
+                <p className="text-sm font-medium">Click to upload student photo</p>
+                <p className="text-[11px] text-muted-foreground mt-1">JPG, PNG, WebP — Max 10MB</p>
+              </div>
+            )}
+
+            {/* Student info */}
+            {faceStudent && (
+              <div className="glass-soft rounded-xl p-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center font-bold text-sm">
+                    {faceStudent.profile.name.split(" ").map(w => w[0]).slice(0, 2).join("")}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">{faceStudent.profile.name}</p>
+                    <p className="text-[11px] text-muted-foreground">Roll {faceStudent.rollNumber} • {faceStudent.admissionNo}</p>
+                  </div>
+                  {faceStudent.faceEnrolled && (
+                    <span className="ml-auto text-[10px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                      <CheckCircle2 className="h-3 w-3" /> Already enrolled
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setFaceOpen(false)}>Cancel</Button>
+            <Button onClick={enrollFace} disabled={!faceImage || enrolling}>
+              {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ScanFace className="h-4 w-4 mr-2" />}
+              {enrolling ? "Processing..." : "Enroll Face"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
