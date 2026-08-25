@@ -33,12 +33,25 @@ export function ProfileView() {
   const uploadPhoto = async (file: File) => {
     setUploading(true);
     try {
+      // Validate file size before upload
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error("Image too large. Max 10MB.");
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        toast.error("Please select an image file (JPG, PNG, WebP).");
+        return;
+      }
       const fd = new FormData();
       fd.append("file", file);
       fd.append("bucket", "avatars");
       const res = await apiUpload("/api/upload", fd);
-      setPhoto(res.url as string);
-      toast.success("Photo uploaded — save to apply.");
+      const newPhotoUrl = res.url as string;
+      setPhoto(newPhotoUrl);
+      // Auto-save the new photo to the user's profile immediately
+      await apiPatch("/api/profile", { photo: newPhotoUrl });
+      await refresh();
+      toast.success("Profile photo updated.");
     } catch (e) {
       toast.error((e as Error).message);
     } finally {

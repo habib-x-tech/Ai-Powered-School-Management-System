@@ -78,3 +78,34 @@ Stage Summary:
 - **Error fixed**: face-api.cjs-shim.js regenerated + auto-patch on every npm install
 - **Landing page removed**: app now opens directly to a minimal welcome screen with a "Sign In" button that opens the login dialog
 - **Files changed**: scripts/patch-faceapi.js (new), package.json (postinstall hook), src/app/page.tsx (rewritten)
+
+---
+Task ID: fix-profile-photo-upload
+Agent: main (Super Z)
+Task: Fix profile photo upload not working
+
+Work Log:
+- Diagnosed: Profile component calls `apiUpload("/api/upload", fd)` but NO /api/upload route existed in the codebase
+- Same issue affected teacher-answer-sheets upload (also calls /api/upload)
+- Created `src/app/api/upload/route.ts`:
+  - Accepts FormData with `file` (File) and `bucket` (string)
+  - Validates: user authenticated, file present, file ≤10MB, file type allowed (JPG/PNG/WebP/GIF/PDF)
+  - Bucket whitelist: avatars, answer-sheets, notices, assignments, misc, face-profiles
+  - Saves to `uploads/<bucket>/<uuid>-<timestamp>.<ext>`
+  - Returns { ok, url, fileName, fileType, fileSize }
+- Fixed `src/app/uploads/[bucket]/[file]/route.ts`:
+  - Was hardcoded to `/home/z/my-project/uploads/...`
+  - Changed to `process.cwd()/uploads/...` so it works on any local machine
+- Enhanced Profile UI (`src/components/kam/modules/profile.tsx`):
+  - Added client-side validation (size ≤10MB, type must be image/*)
+  - Auto-saves the new photo URL to the profile after upload (no separate "Save Changes" click needed)
+  - Calls refresh() to update the user context so the avatar updates app-wide immediately
+
+Stage Summary:
+- Root cause: missing /api/upload route (was never created, but Profile and Answer Sheets components depended on it)
+- Verified end-to-end:
+  - Upload: returns 200 with `/uploads/avatars/<uuid>.jpg` URL
+  - Static access: GET /uploads/avatars/... returns the image with correct Content-Type
+  - Profile PATCH: saves photo URL to Profile.photo in DB
+  - /api/auth/me: returns the new photo URL
+- Files changed: src/app/api/upload/route.ts (new), src/app/uploads/[bucket]/[file]/route.ts (path fix), src/components/kam/modules/profile.tsx (auto-save + validation)

@@ -16,7 +16,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ buc
   if (!/^[a-zA-Z0-9-_]+$/.test(bucket) || !/^[a-zA-Z0-9-_.]+$/.test(file)) {
     return new Response("Invalid path", { status: 400 });
   }
-  const fullPath = path.join("/home/z/my-project", "uploads", bucket, file);
+  const fullPath = path.join(process.cwd(), "uploads", bucket, file);
   try {
     const buf = await fs.readFile(fullPath);
     const ext = path.extname(file).toLowerCase();
