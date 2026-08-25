@@ -47,3 +47,34 @@ Stage Summary:
 - **Multiple photos**: Each student can now have multiple enrolled photos; matching uses best (minimum) distance across all of them for higher accuracy
 - **Threshold**: 0.55 Euclidean distance (stricter than standard 0.6) — reduces false positives while still catching true matches
 - Files modified: src/services/face-recognition.ts, src/app/api/face/route.ts, src/app/api/attendance/route.ts, src/components/kam/modules/admin-students.tsx, src/components/kam/modules/teacher-attendance.tsx, next.config.ts, node_modules/@vladmandic/face-api/dist/face-api.cjs-shim.js (new patched bundle)
+
+---
+Task ID: fix-module-not-found-and-remove-landing
+Agent: main (Super Z)
+Task: Fix face-api module not found error + remove landing page so the app opens directly to login
+
+Work Log:
+- Diagnosed error: `Module not found: Can't resolve '@vladmandic/face-api/dist/face-api.cjs-shim.js'`
+- Root cause: the patched CJS shim file was missing from node_modules (likely cleared by a previous npm operation)
+- Created `scripts/patch-faceapi.js` — a standalone, idempotent patch script that:
+  1. Reads face-api.esm.js (the source bundle)
+  2. Replaces this.util.TextEncoder/TextDecoder → globalThis.TextEncoder/TextDecoder
+  3. Injects `const __fs = require('fs')` shim, replaces dynamic require("fs") with __fs
+  4. Converts ESM export{...} to CJS module.exports = {...}
+  5. Writes the result to face-api.cjs-shim.js
+- Added `"postinstall": "node scripts/patch-faceapi.js"` to package.json so the patch auto-regenerates after every `npm install` — this prevents the error from ever recurring
+- Re-ran the patch script: 121 exports converted, file written, 1.33MB
+- Rewrote `src/app/page.tsx`:
+  - Removed the Landing component entirely
+  - Added useEffect that auto-opens the LoginDialog when not authenticated
+  - New clean welcome screen: centered logo, gradient background, decorative blobs, "Sign In" button
+  - No marketing copy, no role-selection cards — just direct login
+- Verified both fixes:
+  - HTTP 200 on `/`
+  - No module-not-found errors in dev log
+  - Face recognition API still works: 91.2% match, distance 0.097
+
+Stage Summary:
+- **Error fixed**: face-api.cjs-shim.js regenerated + auto-patch on every npm install
+- **Landing page removed**: app now opens directly to a minimal welcome screen with a "Sign In" button that opens the login dialog
+- **Files changed**: scripts/patch-faceapi.js (new), package.json (postinstall hook), src/app/page.tsx (rewritten)
