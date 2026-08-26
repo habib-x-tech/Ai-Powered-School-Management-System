@@ -14,19 +14,23 @@ export function AdminAttendance() {
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
 
   const url = `/api/attendance?report=class${classId ? `&classId=${classId}` : ""}&from=${from}&to=${to}`;
-  const { data, loading, error } = useApi<{ from: string; to: string; items: { id: string; rollNumber: string; name: string; section: string | null; total: number; present: number; absent: number; percentage: number }[] }>(url);
+  const { data, loading, error } = useApi<{
+    from: string;
+    to: string;
+    items: { id: string; rollNumber: string; name: string; section: string | null; className?: string; total: number; present: number; absent: number; percentage: number }[];
+  }>(url);
 
   const exportCsv = () => {
     if (!data?.items?.length) return;
-    const csv = ["Roll,Name,Section,Total,Present,Absent,Percentage", ...data.items.map(it => `${it.rollNumber},${it.name},${it.section ?? ""},${it.total},${it.present},${it.absent},${it.percentage}%`)].join("\n");
+    const csv = ["Roll,Name,Class,Section,Total,Present,Absent,Percentage", ...data.items.map(it => `${it.rollNumber},${it.name},${it.className ?? ""},${it.section ?? ""},${it.total},${it.present},${it.absent},${it.percentage}%`)].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `attendance-${classId ?? "all"}-${from}.csv`;
+    a.download = `attendance-${classId || "all"}-${from}.csv`;
     a.click();
   };
 
-  const lowAttendance = data?.items.filter(s => s.percentage < 75) ?? [];
+  const lowAttendance = data?.items.filter(s => s.percentage < 75 && s.total > 0) ?? [];
 
   return (
     <div className="space-y-6">
@@ -36,9 +40,12 @@ export function AdminAttendance() {
         <div className="grid sm:grid-cols-3 gap-3">
           <div>
             <label className="text-[11px] font-medium text-muted-foreground">Class</label>
-            <Select value={classId} onValueChange={setClassId}>
+            <Select value={classId || "all"} onValueChange={(v) => setClassId(v === "all" ? "" : v)}>
               <SelectTrigger className="mt-1 glass-input h-9"><SelectValue placeholder="All classes" /></SelectTrigger>
-              <SelectContent>{classData?.items.map(c => <SelectItem key={c.id} value={c.id}>Class {c.name}</SelectItem>)}</SelectContent>
+              <SelectContent>
+                <SelectItem value="all">All classes</SelectItem>
+                {classData?.items.map(c => <SelectItem key={c.id} value={c.id}>Class {c.name}</SelectItem>)}
+              </SelectContent>
             </Select>
           </div>
           <div>
@@ -65,7 +72,7 @@ export function AdminAttendance() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {lowAttendance.slice(0, 8).map(s => (
                   <span key={s.id} className="rounded-lg bg-amber-500/10 border border-amber-500/20 px-2 py-1 text-xs">
-                    {s.name} ({s.percentage}%)
+                    {s.name} {s.className ? `(Class ${s.className})` : ""} — {s.percentage}%
                   </span>
                 ))}
                 {lowAttendance.length > 8 && <span className="text-xs text-muted-foreground px-2 py-1">+ {lowAttendance.length - 8} more</span>}
@@ -76,7 +83,7 @@ export function AdminAttendance() {
       )}
 
       <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Records" value={data?.items.length ?? 0} icon={<Users className="h-4 w-4" />} accent="info" />
+        <StatCard label="Students" value={data?.items.length ?? 0} icon={<Users className="h-4 w-4" />} accent="info" />
         <StatCard label="Avg Attendance" value={data && data.items.length > 0 ? `${Math.round(data.items.reduce((s, x) => s + (x.percentage || 0), 0) / data.items.length)}%` : "—"} icon={<CalendarCheck className="h-4 w-4" />} accent="success" />
         <StatCard label="Below Threshold" value={lowAttendance.length} icon={<AlertTriangle className="h-4 w-4" />} accent={lowAttendance.length > 0 ? "danger" : "success"} />
       </div>
@@ -89,13 +96,14 @@ export function AdminAttendance() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border/60">
-                <th className="py-2.5 px-2">Roll</th><th className="px-2">Name</th><th className="px-2">Section</th><th className="px-2 text-right">Present/Total</th><th className="px-2">Progress</th><th className="px-2 text-right">%</th>
+                <th className="py-2.5 px-2">Roll</th><th className="px-2">Name</th><th className="px-2">Class</th><th className="px-2">Section</th><th className="px-2 text-right">Present/Total</th><th className="px-2">Progress</th><th className="px-2 text-right">%</th>
               </tr></thead>
               <tbody>
                 {data.items.map((it, i) => (
                   <tr key={it.id} className={`border-b border-border/30 hover:bg-indigo-500/8 dark:hover:bg-indigo-500/10 transition-colors ${i % 2 === 1 ? "bg-muted/30 dark:bg-white/3" : ""}`}>
                     <td className="py-2.5 px-2 font-mono text-xs">{it.rollNumber}</td>
                     <td className="px-2 font-medium">{it.name}</td>
+                    <td className="px-2 text-xs">{it.className ? `Class ${it.className}` : "—"}</td>
                     <td className="px-2 text-xs">{it.section ?? "—"}</td>
                     <td className="px-2 text-right text-xs tabular-nums">{it.present}/{it.total}</td>
                     <td className="px-2 w-32"><div className="h-1.5 bg-muted rounded-full overflow-hidden"><div className={`h-full ${it.percentage >= 75 ? "bg-emerald-500" : it.percentage >= 50 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${it.percentage}%` }} /></div></td>

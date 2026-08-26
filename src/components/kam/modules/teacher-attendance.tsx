@@ -39,24 +39,33 @@ export function TeacherAttendance() {
   const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [method, setMethod] = useState<Method>("manual");
 
-  const { data, loading, error, refetch } = useApi<{ sessions: { id: string; method: string; subjectId: string; teacherName: string; presentCount: number; totalCount: number; note: string | null }[]; students: AttendanceStudent[] }>(
-    classId ? `/api/attendance?classId=${classId}&date=${date}` : null
-  );
+  // Auto-select first class once classes load
+  useEffect(() => {
+    if (classData?.items && classData.items.length > 0 && !classId) {
+      setClassId(classData.items[0].id);
+    }
+  }, [classData, classId]);
+
+  const apiUrl = classId
+    ? `/api/attendance?classId=${classId}&date=${date}${sectionId ? `&sectionId=${sectionId}` : ""}`
+    : null;
+
+  const { data, loading, error, refetch } = useApi<{
+    sessions: { id: string; method: string; subjectId: string; teacherName: string; presentCount: number; totalCount: number; note: string | null }[];
+    students: AttendanceStudent[];
+  }>(apiUrl);
 
   const [statuses, setStatuses] = useState<Record<string, { status: string; confidence: number | null }>>({});
   const [saving, setSaving] = useState(false);
   const [detecting, setDetecting] = useState(false);
   const [detectResult, setDetectResult] = useState<DetectResult | null>(null);
 
-  // AI attendance is now using real @vladmandic/face-api
   const aiEnabled = true;
 
   useEffect(() => {
     if (data) {
       const map: Record<string, { status: string; confidence: number | null }> = {};
       for (const s of data.students) {
-        // Preserve the actual status — including "not-marked" so the UI shows
-        // the correct neutral state instead of forcing everyone to "absent".
         map[s.id] = { status: s.status, confidence: s.confidence };
       }
       setStatuses(map);
@@ -74,12 +83,30 @@ export function TeacherAttendance() {
     toast.success("All students marked present.");
   };
 
+  const markAllAbsent = () => {
+    const map: Record<string, { status: string; confidence: number | null }> = {};
+    for (const s of data?.students ?? []) map[s.id] = { status: "absent", confidence: null };
+    setStatuses(map);
+    toast.info("All students marked absent.");
+  };
+
+  const markUnmarkedAbsent = () => {
+    setStatuses(prev => {
+      const next = { ...prev };
+      for (const s of data?.students ?? []) {
+        if (!next[s.id] || next[s.id].status === "not-marked") {
+          next[s.id] = { status: "absent", confidence: null };
+        }
+      }
+      return next;
+    });
+    toast.info("Unmarked students set to absent.");
+  };
+
   const save = async () => {
     if (!classId || !data) return;
     setSaving(true);
     try {
-      // Build records — any student still "not-marked" defaults to "absent" on save
-      // (so we don't silently save partial attendance as all-absent in the DB).
       const records = (data.students ?? []).map(s => ({
         studentId: s.id,
         status: statuses[s.id]?.status === "not-marked" ? "absent" : (statuses[s.id]?.status ?? "absent"),
@@ -390,11 +417,19 @@ export function TeacherAttendance() {
                   )}
                 </p>
               </div>
-              <div className="flex gap-2">
-                <Button onClick={markAllPresent} variant="outline" size="sm">
-                  <Check className="h-3.5 w-3.5 mr-1" /> All present
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={markAllPresent} variant="outline" size="sm" className="text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10">
+                  <Check className="h-3.5 w-3.5 mr-1" /> All Present
                 </Button>
-                <Button onClick={save} disabled={saving || !classId || markedCount === 0}>
+                <Button onClick={markAllAbsent} variant="outline" size="sm" className="text-rose-600 border-rose-500/30 hover:bg-rose-500/10">
+                  All Absent
+                </Button>
+                {notMarkedCount > 0 && markedCount > 0 && (
+                  <Button onClick={markUnmarkedAbsent} variant="ghost" size="sm" className="text-xs text-muted-foreground">
+                    Rest Absent
+                  </Button>
+                )}
+                <Button onClick={save} disabled={saving || !classId || (data.students.length === 0)} className="bg-primary text-primary-foreground">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
                   Save Attendance
                 </Button>

@@ -23,10 +23,11 @@ export async function GET(req: NextRequest) {
   const report = url.searchParams.get("report");
 
   // ---- Class-wise session for a date ----
+  const sectionId = url.searchParams.get("sectionId");
   if (classId && dateStr) {
-    const date = new Date(dateStr);
-    const dayStart = new Date(date); dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(date); dayEnd.setHours(23, 59, 59, 999);
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dayStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+    const dayEnd = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
 
     const sessions = await db.attendanceSession.findMany({
       where: { classId, date: { gte: dayStart, lte: dayEnd } },
@@ -35,8 +36,11 @@ export async function GET(req: NextRequest) {
     });
 
     // Build per-student status map (last session wins per student for that day)
+    const studentWhere: { classId: string; sectionId?: string } = { classId };
+    if (sectionId) studentWhere.sectionId = sectionId;
+
     const students = await db.student.findMany({
-      where: { classId },
+      where: studentWhere,
       include: { profile: true, section: true },
       orderBy: { rollNumber: "asc" },
     });
@@ -51,7 +55,7 @@ export async function GET(req: NextRequest) {
         id: s.id,
         method: s.method,
         subjectId: s.subjectId,
-        teacherName: s.teacher.profile.name,
+        teacherName: s.teacher?.profile?.name ?? "Teacher",
         presentCount: s.presentCount,
         totalCount: s.totalCount,
         note: s.note,
@@ -86,10 +90,10 @@ export async function GET(req: NextRequest) {
     let from: Date | undefined;
     let to: Date | undefined;
     if (range === "month") {
-      from = new Date(now.getFullYear(), now.getMonth(), 1);
-      to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+      from = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+      to = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999));
     } else if (range === "week") {
-      from = new Date(now); from.setDate(now.getDate() - 7);
+      from = new Date(now.getTime() - 7 * 86400000);
       to = now;
     }
     const where: Record<string, unknown> = { studentId: effectiveStudentId };
@@ -110,15 +114,16 @@ export async function GET(req: NextRequest) {
     // Subject-wise attendance
     const subjectMap = new Map<string, { subjectId: string; present: number; total: number }>();
     for (const r of records) {
-      const sid = r.session.subjectId ?? "general";
+      const sid = r.session?.subjectId ?? "general";
       const e = subjectMap.get(sid) || { subjectId: sid, present: 0, total: 0 };
       e.total++;
       if (r.status === "present") e.present++;
       subjectMap.set(sid, e);
     }
-    const subjects = await db.subject.findMany({ where: { id: { in: Array.from(subjectMap.keys()) } } });
+    const validSubjectIds = Array.from(subjectMap.keys()).filter(id => id !== "general");
+    const subjects = validSubjectIds.length > 0 ? await db.subject.findMany({ where: { id: { in: validSubjectIds } } }) : [];
     const subjectWise = Array.from(subjectMap.values()).map(e => ({
-      subjectName: subjects.find(s => s.id === e.subjectId)?.name ?? "General",
+      subjectName: e.subjectId === "general" ? "General / Homeroom" : (subjects.find(s => s.id === e.subjectId)?.name ?? "General"),
       present: e.present,
       total: e.total,
       percentage: e.total ? Math.round((e.present / e.total) * 100) : 0,
@@ -133,21 +138,26 @@ export async function GET(req: NextRequest) {
         status: r.status,
         method: r.method,
         confidence: r.confidence,
-        subjectId: r.session.subjectId,
+        subjectId: r.session?.subjectId ?? null,
       })),
     });
   }
 
-  // ---- Class aggregated report ----
-  if (report === "class" && classId) {
+  // ---- Aggregated report (Class or All Classes) ----
+  if (report === "class") {
     const fromStr = url.searchParams.get("from");
     const toStr = url.searchParams.get("to");
     const from = fromStr ? new Date(fromStr) : new Date(Date.now() - 30 * 86400000);
     const to = toStr ? new Date(toStr) : new Date();
+    to.setHours(23, 59, 59, 999);
+
+    const studentWhere: Record<string, unknown> = {};
+    if (classId) studentWhere.classId = classId;
+
     const students = await db.student.findMany({
-      where: { classId },
-      include: { profile: true, section: true },
-      orderBy: { rollNumber: "asc" },
+      where: studentWhere,
+      include: { profile: true, section: true, class: true },
+      orderBy: [{ classId: "asc" }, { rollNumber: "asc" }],
     });
     const rows = await Promise.all(students.map(async s => {
       const records = await db.attendance.findMany({
@@ -155,14 +165,16 @@ export async function GET(req: NextRequest) {
       });
       const total = records.length;
       const present = records.filter(r => r.status === "present").length;
+      const absent = records.filter(r => r.status === "absent").length;
       return {
         id: s.id,
         rollNumber: s.rollNumber,
         name: s.profile.name,
         section: s.section?.name ?? null,
+        className: s.class?.name ?? "",
         total,
         present,
-        absent: total - present,
+        absent: total > 0 ? (total - present) : 0,
         percentage: total ? Math.round((present / total) * 100) : 0,
       };
     }));
@@ -205,7 +217,7 @@ export async function GET(req: NextRequest) {
       className: s.class.name,
       date: s.date.toISOString(),
       method: s.method,
-      teacherName: s.teacher.profile.name,
+      teacherName: s.teacher?.profile?.name ?? "Teacher",
       presentCount: s.presentCount,
       totalCount: s.totalCount,
     })),
@@ -223,16 +235,23 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const user = await requireRole("teacher", "admin");
-    const teacher = user.role === "teacher"
-      ? await db.teacher.findFirstOrThrow({ where: { profileId: user.uid } })
-      : await db.teacher.findFirst(); // for admin demo, use first teacher
-    if (!teacher) return Response.json({ error: "Teacher profile missing" }, { status: 400 });
-
     const body = await req.json();
     const { classId, sectionId, subjectId, date, method, records, imageData, action } = body;
 
+    let teacher: { id: string } | null = null;
+    if (user.role === "teacher") {
+      teacher = await db.teacher.findFirst({ where: { profileId: user.uid } });
+    }
+    if (!teacher && classId) {
+      const cls = await db.class.findUnique({ where: { id: classId }, include: { teacher: true } });
+      teacher = cls?.teacher || await db.teacher.findFirst();
+    } else if (!teacher) {
+      teacher = await db.teacher.findFirst();
+    }
+    if (!teacher) return Response.json({ error: "Teacher profile missing" }, { status: 400 });
+
     // --- AI detect path (photo/camera): return matches for teacher confirmation ---
-    if ((method === "photo" || method === "camera") && imageData && action === "detect") {
+    if ((method === "photo" || method === "camera") && imageData && (action === "detect" || body.action_type === "detect")) {
       const students = await db.student.findMany({
         where: { classId, faceEnrolled: true },
         include: { profile: true, faceProfiles: true },
@@ -286,9 +305,12 @@ export async function POST(req: NextRequest) {
     if (!classId || !date || !records || !Array.isArray(records)) {
       return Response.json({ error: "Missing required fields" }, { status: 400 });
     }
-    const sessionDate = new Date(date);
-    const dayStart = new Date(sessionDate); dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(sessionDate); dayEnd.setHours(23, 59, 59, 999);
+
+    const dateStr = String(date).slice(0, 10);
+    const [y, m, d] = dateStr.includes("-") ? dateStr.split("-").map(Number) : [new Date(date).getFullYear(), new Date(date).getMonth() + 1, new Date(date).getDate()];
+    const dayStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+    const dayEnd = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
+    const recordDate = new Date(Date.UTC(y, m - 1, d, 12, 0, 0, 0));
 
     // Delete prior sessions for same class+subject+date if exists (or create new)
     const existing = await db.attendanceSession.findFirst({
@@ -304,11 +326,11 @@ export async function POST(req: NextRequest) {
       await db.attendanceSession.update({
         where: { id: existing.id },
         data: {
-          method,
+          method: method || "manual",
           subjectId: subjectId ?? null,
           sectionId: sectionId ?? null,
           teacherId: teacher.id,
-          date: sessionDate,
+          date: recordDate,
           presentCount,
           totalCount,
         },
@@ -321,8 +343,8 @@ export async function POST(req: NextRequest) {
           sectionId: sectionId ?? null,
           subjectId: subjectId ?? null,
           teacherId: teacher.id,
-          date: sessionDate,
-          method,
+          date: recordDate,
+          method: method || "manual",
           presentCount,
           totalCount,
         },
@@ -335,9 +357,9 @@ export async function POST(req: NextRequest) {
         studentId: r.studentId,
         sessionId,
         classId,
-        date: sessionDate,
+        date: recordDate,
         status: r.status,
-        method,
+        method: method || "manual",
         confidence: r.confidence ?? null,
         teacherConfirmed: true,
       })),
