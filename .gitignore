@@ -35,8 +35,13 @@ yarn-error.log*
 !.env.example
 
 # local database / runtime data
+*.db
+*.db-*
+*.db-journal
 /db/*.db
 /db/*.db-*
+prisma/*.db
+prisma/*.db-*
 /uploads/*
 /upload/*
 /tool-results/*

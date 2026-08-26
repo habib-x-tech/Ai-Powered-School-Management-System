@@ -335,12 +335,11 @@ export function Landing({ onLogin }: LandingProps) {
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Ready to access the portal?</h2>
               <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
                 Students, teachers, and administrators can sign in with their school-issued credentials.
-                Try the demo accounts below to explore each role.
               </p>
               <div className="mt-6 flex flex-wrap gap-3 justify-center">
-                <button onClick={() => onLogin("student")} className="rounded-xl glass px-4 py-2 text-sm font-medium hover:bg-card/80 transition-colors">Sign in as Student</button>
-                <button onClick={() => onLogin("teacher")} className="rounded-xl glass px-4 py-2 text-sm font-medium hover:bg-card/80 transition-colors">Sign in as Teacher</button>
-                <button onClick={() => onLogin("admin")} className="liquid-button rounded-xl text-primary-foreground px-4 py-2 text-sm font-medium">Sign in as Admin</button>
+                <button onClick={() => onLogin()} className="liquid-button rounded-xl text-primary-foreground px-6 py-2.5 text-sm font-semibold">
+                  Sign In to Portal
+                </button>
               </div>
             </div>
           </div>

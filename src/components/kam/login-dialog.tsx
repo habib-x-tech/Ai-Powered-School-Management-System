@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, GraduationCap, Users, Shield, Loader2, Eye, EyeOff } from "lucide-react";
+import { X, Loader2, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { KamLogo } from "@/components/kam/primitives";
 import { branding } from "@/lib/branding";
@@ -13,15 +13,8 @@ interface LoginDialogProps {
   defaultRole?: "student" | "teacher" | "admin";
 }
 
-const ROLE_TABS: { key: "student" | "teacher" | "admin"; label: string; icon: React.ComponentType<{ className?: string }>; email: string; password: string; }[] = [
-  { key: "student", label: "Student", icon: GraduationCap, email: "student@kaliachakmission.edu.in", password: "student123" },
-  { key: "teacher", label: "Teacher", icon: Users, email: "rina.k@kaliachakmission.edu.in", password: "teacher123" },
-  { key: "admin", label: "Admin", icon: Shield, email: "admin@kaliachakmission.edu.in", password: "admin123" },
-];
-
-export function LoginDialog({ open, onClose, defaultRole }: LoginDialogProps) {
+export function LoginDialog({ open, onClose }: LoginDialogProps) {
   const { login } = useAuth();
-  const [role, setRole] = useState<"student" | "teacher" | "admin">(defaultRole ?? "student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -32,16 +25,11 @@ export function LoginDialog({ open, onClose, defaultRole }: LoginDialogProps) {
 
   useEffect(() => {
     if (open) {
-      const tab = ROLE_TABS.find(t => t.key === (defaultRole ?? role));
-      if (tab) {
-        setEmail(tab.email);
-        setPassword(tab.password);
-      }
       setError(null);
       setMode("login");
       setForgotSent(false);
     }
-  }, [open, defaultRole]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -100,29 +88,6 @@ export function LoginDialog({ open, onClose, defaultRole }: LoginDialogProps) {
             <h2 className="text-lg font-bold tracking-tight">{branding.name}</h2>
             <p className="text-[11px] text-muted-foreground mt-0.5">{branding.tagline}</p>
           </div>
-
-          {mode === "login" && (
-            <>
-              <div className="grid grid-cols-3 gap-1.5 mb-5 p-1 glass-soft rounded-[0.875rem]">
-                {ROLE_TABS.map(t => (
-                  <button
-                    key={t.key}
-                    onClick={() => { setRole(t.key); setEmail(t.email); setPassword(t.password); setError(null); }}
-                    className={cn(
-                      "flex flex-col items-center gap-1 py-2 rounded-[0.625rem] text-[11px] font-semibold transition-all duration-200",
-                      role === t.key ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                    )}
-                  >
-                    <t.icon className="h-4 w-4" />
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <p className="text-[11px] text-muted-foreground mb-4 text-center">
-                Demo {role} credentials are pre-filled. Click Sign In to explore.
-              </p>
-            </>
-          )}
 
           <form onSubmit={submit} className="space-y-3.5">
             <div>
