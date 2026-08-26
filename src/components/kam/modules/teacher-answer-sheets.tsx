@@ -82,7 +82,7 @@ export function TeacherAnswerSheets() {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("bucket", "answer-sheets");
-      const upRes = await apiUpload("/api/upload", fd);
+      const upRes = (await apiUpload("/api/upload", fd)) as { url: string; fileName: string; fileType: string };
 
       await apiPost("/api/answer-sheets", {
         examId,
@@ -420,11 +420,14 @@ function AnswerSheetViewer({
 }) {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [activeTab, setActiveTab] = useState<"answer" | "question">("answer");
+  const [questionPaperUrl, setQuestionPaperUrl] = useState<string | null>(null);
   const [marks, setMarks] = useState<string>(sheet.totalMarks !== null ? sheet.totalMarks.toString() : "");
   const [maxMarks, setMaxMarks] = useState<string>("100");
   const [subjectId, setSubjectId] = useState<string>(sheet.subjectId || (subjects[0]?.id || ""));
   const [remarks, setRemarks] = useState<string>(sheet.remarks ?? "");
   const [saving, setSaving] = useState(false);
+  const qpInputRef = useRef<HTMLInputElement>(null);
 
   // Grade calculation preview
   const numMarks = parseFloat(marks);
@@ -433,6 +436,22 @@ function AnswerSheetViewer({
   const grade = percentage !== null
     ? (percentage >= 90 ? "A+" : percentage >= 80 ? "A" : percentage >= 70 ? "B+" : percentage >= 60 ? "B" : percentage >= 50 ? "C" : percentage >= 40 ? "D" : "F")
     : null;
+
+  const handleQpUpload = async (file: File) => {
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("bucket", "question-papers");
+      const res = (await apiUpload("/api/upload", fd)) as { url?: string };
+      if (res.url) {
+        setQuestionPaperUrl(res.url);
+        setActiveTab("question");
+        toast.success("Question paper attached for reference!");
+      }
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
 
   const save = async (status: "in-review" | "evaluated") => {
     if (status === "evaluated" && (marks === "" || isNaN(Number(marks)))) {
@@ -484,65 +503,111 @@ function AnswerSheetViewer({
         {/* Left Side: Paper Document Viewer */}
         <GlassCard className="lg:col-span-2 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-border/40">
-            {/* Zoom Controls */}
-            <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-xl">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 w-7 p-0"
-                onClick={() => setZoom(z => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
-                title="Zoom Out"
+            {/* View Switcher: Answer Sheet vs Question Paper */}
+            <div className="flex bg-muted/40 p-1 rounded-xl gap-1">
+              <button
+                onClick={() => setActiveTab("answer")}
+                className={`px-3 py-1 text-xs font-medium rounded-lg transition-all ${
+                  activeTab === "answer" ? "bg-card shadow-sm text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
               >
-                <ZoomOut className="h-4 w-4" />
-              </Button>
-              <span className="text-xs w-12 text-center font-mono font-medium">
-                {Math.round(zoom * 100)}%
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 w-7 p-0"
-                onClick={() => setZoom(z => Math.min(3, Number((z + 0.15).toFixed(2))))}
-                title="Zoom In"
+                📄 Student Answer Sheet
+              </button>
+              <button
+                onClick={() => {
+                  if (!questionPaperUrl) {
+                    qpInputRef.current?.click();
+                  } else {
+                    setActiveTab("question");
+                  }
+                }}
+                className={`px-3 py-1 text-xs font-medium rounded-lg transition-all ${
+                  activeTab === "question" ? "bg-card shadow-sm text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
               >
-                <ZoomIn className="h-4 w-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 px-2 text-xs"
-                onClick={() => setZoom(1)}
-              >
-                Reset
-              </Button>
+                ❓ {questionPaperUrl ? "Question Paper / Key" : "+ Attach Question Paper"}
+              </button>
+              <input
+                ref={qpInputRef}
+                type="file"
+                accept="image/*,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleQpUpload(f);
+                }}
+              />
             </div>
 
-            {/* Rotate & Open */}
+            {/* Zoom & Rotate Controls */}
             <div className="flex items-center gap-2">
-              {sheet.fileType !== "pdf" && (
+              <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-xl">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 w-7 p-0"
+                  onClick={() => setZoom(z => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
+                  title="Zoom Out"
+                >
+                  <ZoomOut className="h-4 w-4" />
+                </Button>
+                <span className="text-xs w-10 text-center font-mono font-medium">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 w-7 p-0"
+                  onClick={() => setZoom(z => Math.min(3, Number((z + 0.15).toFixed(2))))}
+                  title="Zoom In"
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </Button>
+              </div>
+
+              {sheet.fileType !== "pdf" && activeTab === "answer" && (
                 <Button
                   size="sm"
                   variant="outline"
                   className="h-8 text-xs"
                   onClick={() => setRotation(r => (r + 90) % 360)}
                 >
-                  <RotateCw className="h-3.5 w-3.5 mr-1.5" /> Rotate 90°
+                  <RotateCw className="h-3.5 w-3.5 mr-1" /> Rotate
                 </Button>
               )}
+
               <a
-                href={sheet.fileUrl}
+                href={activeTab === "answer" ? sheet.fileUrl : (questionPaperUrl || "#")}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-xs text-primary hover:underline px-2.5 py-1.5 rounded-lg border border-border/40 hover:bg-card"
               >
-                <ExternalLink className="h-3.5 w-3.5" /> Open Full File
+                <ExternalLink className="h-3.5 w-3.5" /> Full View
               </a>
             </div>
           </div>
 
           {/* Document Content Canvas */}
           <div className="overflow-auto rounded-2xl bg-black/5 dark:bg-black/40 border border-border/40 p-4 max-h-[75vh] flex items-center justify-center min-h-[420px]">
-            {sheet.fileType === "pdf" ? (
+            {activeTab === "question" ? (
+              questionPaperUrl ? (
+                questionPaperUrl.endsWith(".pdf") ? (
+                  <iframe src={questionPaperUrl} className="w-full h-[70vh] rounded-xl border border-border/30 bg-white" title="Question Paper" />
+                ) : (
+                  <div className="relative inline-block" style={{ transform: `scale(${zoom})` }}>
+                    <img src={questionPaperUrl} alt="Question paper reference" className="max-w-full rounded-xl shadow-lg object-contain" />
+                  </div>
+                )
+              ) : (
+                <div className="text-center p-8">
+                  <FileText className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                  <p className="text-sm font-medium">No Question Paper attached yet</p>
+                  <Button size="sm" className="mt-3" onClick={() => qpInputRef.current?.click()}>
+                    Upload Question Paper PDF / Photo
+                  </Button>
+                </div>
+              )
+            ) : sheet.fileType === "pdf" ? (
               <iframe
                 src={sheet.fileUrl}
                 className="w-full h-[70vh] rounded-xl border border-border/30 bg-white"
