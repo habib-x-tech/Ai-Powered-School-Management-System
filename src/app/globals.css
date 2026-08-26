@@ -500,3 +500,18 @@
   content-visibility: auto;
   contain-intrinsic-size: 80px;
 }
+
+/* ===================================================================
+   Hide Next.js dev indicator logo badge everywhere
+   =================================================================== */
+nextjs-portal,
+[data-nextjs-dev-indicator],
+[data-nextjs-toast],
+[data-nextjs-toast-wrapper],
+#nextjs-dev-indicator,
+div[data-nextjs-toast="true"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
