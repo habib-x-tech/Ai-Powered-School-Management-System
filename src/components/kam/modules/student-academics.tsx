@@ -31,6 +31,8 @@ export function StudentAcademics() {
     bySubject.set(m.subjectName, e);
   }
 
+  const { data: sheetsData } = useApi<{ items: { id: string; examName: string; className: string; fileName: string; fileUrl: string; totalMarks: number | null; remarks: string | null; evaluatedAt: string | null }[] }>("/api/answer-sheets");
+
   return (
     <div className="space-y-6">
       <PageHeader title="Academics" subtitle="Your subject-wise and exam-wise academic performance." />
@@ -101,6 +103,43 @@ export function StudentAcademics() {
           )}
         </GlassCard>
       </div>
+
+      {/* Evaluated Answer Sheets */}
+      {sheetsData && sheetsData.items.length > 0 && (
+        <GlassCard>
+          <SectionTitle title="Checked Answer Papers" />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+            {sheetsData.items.map(s => (
+              <div key={s.id} className="p-3 rounded-xl glass-soft flex flex-col justify-between space-y-2">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold truncate max-w-[150px]">{s.fileName}</p>
+                    {s.totalMarks !== null && (
+                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        {s.totalMarks} Marks
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">{s.examName}</p>
+                  {s.remarks && (
+                    <p className="text-[11px] text-muted-foreground italic mt-1 bg-black/5 dark:bg-white/5 p-1.5 rounded-lg">
+                      "{s.remarks}"
+                    </p>
+                  )}
+                </div>
+                <a
+                  href={s.fileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center text-xs font-medium text-primary hover:underline pt-2 border-t border-border/40"
+                >
+                  View Evaluated Paper ↗
+                </a>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      )}
     </div>
   );
 }

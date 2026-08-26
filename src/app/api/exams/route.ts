@@ -67,6 +67,7 @@ export async function GET(req: NextRequest) {
     id: e.id,
     name: e.name,
     type: e.type,
+    classId: e.classId,
     className: e.class.name,
     sessionName: e.session.name,
     maxMarks: e.maxMarks,

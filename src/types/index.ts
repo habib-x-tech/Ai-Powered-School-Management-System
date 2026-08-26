@@ -51,6 +51,7 @@ export interface ExamView {
   id: string;
   name: string;
   type: string;
+  classId?: string;
   className: string;
   sessionName: string;
   maxMarks: number;
