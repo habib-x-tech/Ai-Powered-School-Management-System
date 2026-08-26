@@ -1,22 +1,24 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { db } from "@/lib/db";
 
 const SESSION_COOKIE = "kam_session";
 const SESSION_SECRET = process.env.SESSION_SECRET;
-const DEV_SESSION_SECRET = "kam-local-dev-secret-change-me";
-const EFFECTIVE_SESSION_SECRET = SESSION_SECRET || DEV_SESSION_SECRET;
+const DEV_SESSION_SECRET = "kam-local-dev-secret-change-me-32charslong";
+const EFFECTIVE_SESSION_SECRET = SESSION_SECRET || (process.env.NODE_ENV === "production" ? "" : DEV_SESSION_SECRET);
 const SESSION_TTL = 60 * 60 * 24 * 7; // 7 days
 
-if (process.env.NODE_ENV === "production" && !SESSION_SECRET) {
-  throw new Error("SESSION_SECRET must be configured in production");
+function getSecretKey(): Uint8Array {
+  if (!EFFECTIVE_SESSION_SECRET) {
+    throw new Error("SESSION_SECRET must be configured in production");
+  }
+  return new TextEncoder().encode(EFFECTIVE_SESSION_SECRET);
 }
 
 export type Role = "student" | "teacher" | "admin";
 
 export interface SessionPayload {
-  uid: string;        // Profile.id
+  uid: string; // Profile.id
   email: string;
   role: Role;
   name: string;
@@ -30,20 +32,34 @@ export async function verifyPassword(pw: string, hash: string): Promise<boolean>
   return bcrypt.compare(pw, hash);
 }
 
-export function signSession(payload: SessionPayload): string {
-  return jwt.sign(payload, EFFECTIVE_SESSION_SECRET, { expiresIn: SESSION_TTL });
+export async function signSession(payload: SessionPayload): Promise<string> {
+  const key = getSecretKey();
+  return new SignJWT({ ...payload })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_TTL}s`)
+    .sign(key);
 }
 
-export function verifySession(token: string): SessionPayload | null {
+export async function verifySession(token: string): Promise<SessionPayload | null> {
   try {
-    return jwt.verify(token, EFFECTIVE_SESSION_SECRET) as SessionPayload;
+    const key = getSecretKey();
+    const { payload } = await jwtVerify(token, key, {
+      algorithms: ["HS256"],
+    });
+    return {
+      uid: payload.uid as string,
+      email: payload.email as string,
+      role: payload.role as Role,
+      name: payload.name as string,
+    };
   } catch {
     return null;
   }
 }
 
 export async function setSessionCookie(payload: SessionPayload) {
-  const token = signSession(payload);
+  const token = await signSession(payload);
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,

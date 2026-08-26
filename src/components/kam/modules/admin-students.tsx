@@ -93,7 +93,7 @@ export function AdminStudents() {
         studentId: faceStudent.id,
         imageData: faceImage,
       });
-      const confidenceStr = res.confidence ? ` • Confidence: ${(res.confidence * 100).toFixed(0)}%` : "";
+      const confidenceStr = res.confidence ? ` • Confidence: ${(Number(res.confidence) * 100).toFixed(0)}%` : "";
       const embedStr = res.embeddingDim ? ` • ${res.embeddingDim}-dim embedding` : "";
       toast.success(`Face enrolled for ${faceStudent.profile.name}!${embedStr}${confidenceStr}`);
       setFaceImage(null);

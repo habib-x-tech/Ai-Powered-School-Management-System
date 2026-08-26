@@ -3,8 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser, requireRole } from "@/lib/auth";
 import { faceRecognition } from "@/services/face-recognition";
 import { logAudit } from "@/lib/settings";
-import { promises as fs } from "fs";
-import path from "path";
+import { StorageService } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +12,7 @@ export const dynamic = "force-dynamic";
  *   → returns all face profiles for a student (including embedding status)
  *
  * POST /api/face { action: "enroll", studentId, imageData }
- *   → validates single face via face-api, computes 128-dim embedding, stores both image + embedding
+ *   → validates single face via face-api/inference, computes 128-dim embedding, stores both image + embedding
  *
  * POST /api/face { action: "delete", faceProfileId }
  *   → deletes a face profile (and its image file)
@@ -80,7 +79,7 @@ export async function POST(req: NextRequest) {
           return Response.json({ error: "Forbidden" }, { status: 403 });
       }
 
-      // Step 1: Run face-api to validate + compute real 128-dim embedding
+      // Step 1: Run face recognition to validate + compute real 128-dim embedding
       const result = await faceRecognition.enrollStudentFace({
         studentId,
         imageData,
@@ -94,15 +93,16 @@ export async function POST(req: NextRequest) {
       const embedding = result.embedding!; // 128-dim number[]
       const confidence = result.confidence ?? 0;
 
-      // Step 2: Save the image to disk for later re-computation / display
+      // Step 2: Save the image via StorageService
       const base64Data = imageData.replace(/^data:image\/\w+;base64,/, "");
-      const imgBuffer = Buffer.from(base64Data, "base64");
-      const dir = path.join(process.cwd(), "uploads", "face-profiles");
-      await fs.mkdir(dir, { recursive: true });
+      const binaryString = atob(base64Data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
       const fileName = `${studentId}-${Date.now()}.jpg`;
-      const fullPath = path.join(dir, fileName);
-      await fs.writeFile(fullPath, imgBuffer);
-      const imageUrl = `/uploads/face-profiles/${fileName}`;
+      const upload = await StorageService.uploadFile("face-profiles", fileName, bytes, "image/jpeg");
+      const imageUrl = upload.url;
 
       // Step 3: Store embedding as JSON string in FaceProfile table
       const profile = await db.faceProfile.create({
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
           studentId,
           imageData: imageUrl,
           embedding: JSON.stringify(embedding), // real 128-dim descriptor
-          provider: faceRecognition.getProvider(), // "face-api"
+          provider: faceRecognition.getProvider(),
           isActive: true,
         },
       });
@@ -160,14 +160,10 @@ export async function POST(req: NextRequest) {
           return Response.json({ error: "Forbidden" }, { status: 403 });
       }
 
-      // Delete the image file too
-      if (fp.imageData && fp.imageData.startsWith("/uploads/")) {
-        const filePath = path.join(process.cwd(), fp.imageData);
-        try {
-          await fs.unlink(filePath);
-        } catch {
-          // ignore file deletion errors
-        }
+      // Delete the image file too if stored in uploads
+      if (fp.imageData && fp.imageData.startsWith("/uploads/face-profiles/")) {
+        const fileName = fp.imageData.replace("/uploads/face-profiles/", "");
+        await StorageService.deleteFile("face-profiles", fileName);
       }
 
       await db.faceProfile.delete({ where: { id: faceProfileId } });
@@ -207,11 +203,38 @@ export async function POST(req: NextRequest) {
         }
 
         try {
-          const filePath = fp.imageData.startsWith("/uploads/")
-            ? path.join(process.cwd(), fp.imageData)
-            : fp.imageData;
-          const fileBuffer = await fs.readFile(filePath);
-          const base64 = fileBuffer.toString("base64");
+          if (!fp.imageData || !fp.imageData.startsWith("/uploads/face-profiles/")) {
+            continue;
+          }
+          const fileName = fp.imageData.replace("/uploads/face-profiles/", "");
+          const fileObj = await StorageService.getFile("face-profiles", fileName);
+          if (!fileObj) continue;
+
+          let bytes: Uint8Array;
+          if (fileObj.data instanceof Uint8Array) {
+            bytes = fileObj.data;
+          } else {
+            const reader = (fileObj.data as ReadableStream).getReader();
+            const chunks: Uint8Array[] = [];
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (value) chunks.push(value);
+            }
+            const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+            bytes = new Uint8Array(totalLen);
+            let offset = 0;
+            for (const chunk of chunks) {
+              bytes.set(chunk, offset);
+              offset += chunk.length;
+            }
+          }
+
+          let binary = "";
+          for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          const base64 = btoa(binary);
           const dataUrl = `data:image/jpeg;base64,${base64}`;
 
           const result = await faceRecognition.enrollStudentFace({
@@ -230,10 +253,6 @@ export async function POST(req: NextRequest) {
             updated++;
           } else {
             failed++;
-            console.error(
-              `[FaceAPI] Recompute failed for ${fp.id}:`,
-              result.error
-            );
           }
         } catch (e) {
           failed++;

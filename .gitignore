@@ -47,8 +47,10 @@ prisma/*.db-*
 /tool-results/*
 .zscripts/*.pid
 
-# vercel
+# vercel & cloudflare
 .vercel
+.open-next
+.wrangler
 
 # typescript
 *.tsbuildinfo

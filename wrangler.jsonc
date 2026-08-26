@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kaliachak-abasik-mission-portal",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "school_db",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "school-uploads"
+    }
+  ],
+  "vars": {
+    "NODE_ENV": "production",
+    "NEXT_PUBLIC_SCHOOL_NAME": "Kaliachak Abasik Mission",
+    "NEXT_PUBLIC_SCHOOL_TAGLINE": "Knowledge • Discipline • Character",
+    "NEXT_PUBLIC_SCHOOL_LOGO_URL": "/kam-logo.svg",
+    "NEXT_PUBLIC_SCHOOL_FAVICON_URL": "/kam-logo.svg",
+    "FACE_RECOGNITION_PROVIDER": "mock"
+  }
+}

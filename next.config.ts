@@ -6,9 +6,10 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
-  // Externalize heavy native/CJS packages so they aren't bundled.
-  // face-api uses dynamic require('fs') and tfjs has native bindings that break bundlers.
   serverExternalPackages: [
+    "@prisma/client",
+    ".prisma/client",
+    "@prisma/adapter-d1",
     "@vladmandic/face-api",
     "@tensorflow/tfjs",
     "@tensorflow/tfjs-backend-cpu",
