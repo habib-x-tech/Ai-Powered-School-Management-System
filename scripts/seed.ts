@@ -66,11 +66,11 @@ async function main() {
   // ---------- Admin ----------
   const adminPw = await bcrypt.hash("admin123", 10);
   const adminProfile = await db.profile.upsert({
-    where: { email: "admin@kaliachakmission.edu.in" },
+    where: { email: "admin1@gmail.com" },
     update: {},
     create: {
       authUserId: "admin-001",
-      email: "admin@kaliachakmission.edu.in",
+      email: "admin1@gmail.com",
       passwordHash: adminPw,
       role: "admin",
       name: "Dr. Anirban Sengupta",
@@ -81,11 +81,11 @@ async function main() {
 
   // ---------- Teachers ----------
   const teacherDefs = [
-    { name: "Smt. Rina Karmakar", email: "rina.k@kaliachakmission.edu.in", empNo: "T-1001", designation: "Senior Teacher", subjects: ["MATH", "SCI"], classTeacher: "VIII-A" },
-    { name: "Sri. Pradip Mandal", email: "pradip.m@kaliachakmission.edu.in", empNo: "T-1002", designation: "Asst. Teacher", subjects: ["ENG", "BEN"], classTeacher: "IX-A" },
-    { name: "Smt. Sangita Das", email: "sangita.d@kaliachakmission.edu.in", empNo: "T-1003", designation: "Teacher", subjects: ["SOC", "BEN"], classTeacher: "X-A" },
-    { name: "Sri. Arif Hossain", email: "arif.h@kaliachakmission.edu.in", empNo: "T-1004", designation: "Computer Teacher", subjects: ["CMP"], classTeacher: "VII-B" },
-    { name: "Smt. Lila Roy", email: "lila.r@kaliachakmission.edu.in", empNo: "T-1005", designation: "Senior Teacher", subjects: ["MATH"], classTeacher: "VI-A" },
+    { name: "Smt. Rina Karmakar", email: "teacher1@gmail.com", empNo: "T-1001", designation: "Senior Teacher", subjects: ["MATH", "SCI"], classTeacher: "VIII-A" },
+    { name: "Sri. Pradip Mandal", email: "teacher2@gmail.com", empNo: "T-1002", designation: "Asst. Teacher", subjects: ["ENG", "BEN"], classTeacher: "IX-A" },
+    { name: "Smt. Sangita Das", email: "teacher3@gmail.com", empNo: "T-1003", designation: "Teacher", subjects: ["SOC", "BEN"], classTeacher: "X-A" },
+    { name: "Sri. Arif Hossain", email: "teacher4@gmail.com", empNo: "T-1004", designation: "Computer Teacher", subjects: ["CMP"], classTeacher: "VII-B" },
+    { name: "Smt. Lila Roy", email: "teacher5@gmail.com", empNo: "T-1005", designation: "Senior Teacher", subjects: ["MATH"], classTeacher: "VI-A" },
   ];
   const teacherPw = await bcrypt.hash("teacher123", 10);
   const teachers: { id: string; name: string; profileId: string; subjectCodes: string[] }[] = [];
@@ -152,7 +152,7 @@ async function main() {
   const studentPw = await bcrypt.hash("student123", 10);
 
   let studentCounter = 0;
-  const studentEmail = "student@kaliachakmission.edu.in";
+  const studentEmail = "student1@gmail.com";
 
   const demoStudentProfile = await db.profile.upsert({
     where: { email: studentEmail },
@@ -579,10 +579,10 @@ async function main() {
   await db.schoolSetting.upsert({ where: { key: "ai.attendance.enabled" }, update: {}, create: { key: "ai.attendance.enabled", value: "false" } });
 
   console.log("✅ Seed completed.");
-  console.log("   Demo logins:");
-  console.log("   Admin  : admin@kaliachakmission.edu.in / admin123");
-  console.log("   Teacher: rina.k@kaliachakmission.edu.in / teacher123");
-  console.log("   Student: student@kaliachakmission.edu.in / student123");
+  console.log("   Logins:");
+  console.log("   Admin  : admin1@gmail.com / admin123");
+  console.log("   Teacher: teacher1@gmail.com / teacher123");
+  console.log("   Student: student1@gmail.com / student123");
 }
 
 function gradeFor(pct: number): string {
