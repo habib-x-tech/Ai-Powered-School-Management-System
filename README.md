@@ -109,9 +109,9 @@ scripts/
 # Install dependencies
 bun install   # or npm install
 
-# Configure environment
-cp .env .env.local
-# Edit .env.local with your secrets (see Environment Variables below)
+# Configure environment from the safe template
+cp .env.example .env.local
+# Edit .env.local with your real secrets
 
 # Initialize database
 bun run db:push
@@ -136,11 +136,11 @@ bun run start
 
 ## 4. Environment Variables
 
-Create a `.env` (or `.env.local`) file with the following:
+Create `.env.local` from `.env.example` and set the values for your environment. Never commit `.env` or `.env.local` to Git.
 
 ```bash
 # Database (SQLite for dev, switch to PostgreSQL/Supabase for prod)
-DATABASE_URL=file:/home/z/my-project/db/custom.db
+DATABASE_URL=file:./db/custom.db
 # Production Supabase example:
 # DATABASE_URL=postgresql://postgres:password@db.xxxx.supabase.co:5432/postgres
 
@@ -179,7 +179,7 @@ bun run db:push
 ### Production — Supabase / PostgreSQL
 1. Create a Supabase project at https://supabase.com
 2. Grab the connection string from `Settings → Database → Connection string → URI`
-3. Update `DATABASE_URL` in `.env`:
+3. Update `DATABASE_URL` in `.env.local` or your deployment environment:
    ```
    DATABASE_URL=postgresql://postgres.xxxx:password@aws-0-region.pooler.supabase.com:6543/postgres
    ```
@@ -313,7 +313,7 @@ The login dialog pre-fills demo credentials for each role — just click the rol
 ### Vercel (recommended for Next.js)
 1. Push the repo to GitHub
 2. Import the project at https://vercel.com/new
-3. Add all environment variables from `.env`
+3. Add the required environment variables from `.env.example` plus your real secret values
 4. Build command: `bun run build` (auto-detected)
 5. Start command: `bun run start` (auto-detected)
 
@@ -337,6 +337,7 @@ The login dialog pre-fills demo credentials for each role — just click the rol
 - **No service-role keys in client code.** All privileged operations run in API routes.
 - **httpOnly + SameSite cookies** for sessions — immune to XSS token theft.
 - **bcrypt** password hashing with 10 rounds.
+- **Production session secret is required.** The local development fallback only exists to keep the existing local development flow working; production will fail fast when `SESSION_SECRET` is missing.
 - **Server-side authorization** on every API route via `requireRole()` — frontend route protection is convenience, not security.
 - **File upload validation** — type whitelist + 10 MB size limit + sanitized paths.
 - **Audit log** captures all sensitive actions with actor, action, entity, metadata, IP, and timestamp.
@@ -396,5 +397,3 @@ No code changes required.
 ## 14. License & Acknowledgements
 
 © Kaliachak Abasik Mission. Built as a smart school portal for the Kaliachak community.
-
-Design system inspired by Apple's iOS aesthetics — glassmorphism, soft gradients, deep navy dark mode. UI components from shadcn/ui. Charts by recharts. Icons by lucide-react. Animations by framer-motion.
